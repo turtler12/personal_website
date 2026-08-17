@@ -469,16 +469,8 @@ main {
   transition: transform 0.2s ease, opacity 0.2s ease;
 }
 
-.project-row-featured .project-heading h3 {
-  color: var(--rose);
-}
-
 .project-row-link:hover::before {
   opacity: 1;
-}
-
-.project-row-link:hover .project-heading h3 {
-  color: var(--rose);
 }
 
 .project-row-link:hover .project-arrow {
