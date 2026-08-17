@@ -30,9 +30,6 @@
           <p class="intro">
             Hi! I like ML research, AI alignment, and building useful tools. My research is advised by Morris Yau and Jacob Andreas. Long term, I want to build a company that pushes the frontier of science forward.
           </p>
-          <div class="rotating-text-wrapper">
-            <span class="rotating-text">Currently: improving the Muon optimizer</span>
-          </div>
           <div class="hero-tags">
             <span class="tag tag-rose">machine learning</span>
             <span class="tag tag-sage">physics</span>
@@ -242,24 +239,6 @@
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') closeLightbox();
     });
-
-    // === 7. Rotating Hero Text ===
-    const phrases = [
-      'Currently: improving the Muon optimizer',
-      'Currently: building Trust AI',
-      'Currently: reading papers on RL'
-    ];
-    let phraseIndex = 0;
-    const rotatingText = document.querySelector('.rotating-text');
-
-    setInterval(() => {
-      rotatingText.classList.add('fade-out');
-      setTimeout(() => {
-        phraseIndex = (phraseIndex + 1) % phrases.length;
-        rotatingText.textContent = phrases[phraseIndex];
-        rotatingText.classList.remove('fade-out');
-      }, 400);
-    }, 3000);
 
     // === 11. Scroll Progress Petal ===
     (function () {

@@ -1368,25 +1368,6 @@ a:focus-visible {
   opacity: 0.8;
 }
 
-/* Rotating hero text */
-.rotating-text-wrapper {
-  font-size: 0.9rem;
-  font-weight: 500;
-  color: var(--sage);
-  margin-bottom: 1.5rem;
-  min-height: 1.5em;
-}
-
-.rotating-text {
-  display: inline-block;
-  transition: opacity 0.4s ease, transform 0.4s ease;
-}
-
-.rotating-text.fade-out {
-  opacity: 0;
-  transform: translateY(-6px);
-}
-
 /* ========================================
    Scroll progress petal indicator
    ======================================== */
