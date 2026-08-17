@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TrustAI benchmark analysis – Medha Venkatapathy</title>
+  <meta name="description" content="A reproducible comparison of latency and quality for TrustAI against Perplexity, ChatGPT, Gemini in Chrome, Dex, and Comet, across web search, personal-context search, and automation.">
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    /* ── Benchmark post: Anthropic-style results table + research layout ─────
+       Scoped to this post. Reuses the site tokens (--rose stands in for
+       Anthropic's clay accent; --bg-alt/--border for the table chrome). */
+
+    .abstract {
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: 0.98rem;
+      line-height: 1.7;
+      color: var(--muted);
+      border-left: 3px solid var(--rose-muted);
+      padding: 0.25rem 0 0.25rem 1.1rem;
+      margin: 0 0 2.5rem;
+    }
+    .abstract strong { color: var(--fg); font-weight: 600; }
+
+    .bench-wrap { margin: 1.5rem 0 0.75rem; overflow-x: auto; }
+
+    table.bench {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: 0.85rem;
+      font-variant-numeric: tabular-nums;
+    }
+    table.bench caption {
+      caption-side: top;
+      text-align: left;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.9rem;
+    }
+    table.bench th, table.bench td {
+      padding: 0.7rem 0.8rem;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    table.bench thead th {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      border-bottom: 1.5px solid var(--border-dark);
+      vertical-align: bottom;
+    }
+    table.bench th.metric, table.bench td.metric {
+      text-align: left;
+      white-space: normal;
+      color: var(--fg);
+      font-weight: 500;
+    }
+    table.bench td.metric small {
+      display: block;
+      font-weight: 400;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+    /* the value stack in each cell: quality over latency */
+    table.bench .q { display: block; font-size: 0.95rem; font-weight: 600; color: var(--fg); }
+    table.bench .lat { display: block; font-size: 0.74rem; color: var(--muted); margin-top: 1px; }
+
+    /* highlighted TrustAI column — Anthropic highlights the flagship column */
+    table.bench .trustai {
+      background: var(--rose-soft);
+    }
+    table.bench thead th.trustai {
+      color: var(--rose);
+      font-weight: 700;
+      border-bottom-color: var(--rose-muted);
+    }
+    table.bench tbody tr:last-child td { border-bottom: none; }
+    table.bench tr.summary td { border-top: 1.5px solid var(--border-dark); font-weight: 600; }
+    table.bench tr.summary .q { font-weight: 700; }
+
+    .bench-legend {
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.55;
+      margin: 0.5rem 0 0;
+    }
+    .bench-legend .pending {
+      color: var(--rose);
+      font-weight: 600;
+    }
+
+    /* coverage matrix — compact, tokens for ✓ ~ ✗ */
+    table.coverage { font-size: 0.86rem; }
+    table.coverage td.metric { font-weight: 600; }
+    .yes { color: var(--sage); font-weight: 600; }
+    .partial { color: var(--gold); font-weight: 600; }
+    .no { color: var(--rose-muted); font-weight: 600; }
+
+    /* research "conditions" definition list */
+    .conditions {
+      font-family: 'Inter', -apple-system, sans-serif;
+      margin: 1.5rem 0;
+    }
+    .conditions .cond {
+      padding: 1rem 0;
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      gap: 1.25rem;
+    }
+    .conditions .cond:last-child { border-bottom: none; }
+    .conditions dt {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--rose);
+      padding-top: 2px;
+    }
+    .conditions dd {
+      margin: 0;
+      font-size: 0.92rem;
+      line-height: 1.65;
+      color: var(--fg);
+    }
+    .conditions dd small { color: var(--muted); }
+    @media (max-width: 620px) {
+      .conditions .cond { grid-template-columns: 1fr; gap: 0.35rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="grain"></div>
+
+  <nav>
+    <a href="/" class="nav-name">medha</a>
+    <div class="nav-links">
+      <a href="/blog.html">blog</a>
+      <a href="mailto:medhaven@mit.edu">contact</a>
+    </div>
+  </nav>
+
+  <main>
+    <article>
+      <header>
+        <h1>TrustAI benchmark analysis</h1>
+        <p class="meta">July 2026</p>
+      </header>
+
+      <div class="content">
+
+        <p class="abstract">
+          TrustAI is an assistant that does three things most tools do only in
+          part: it searches the web, it searches over your personal context
+          (open tabs, inbox, calendar, current page), and it performs
+          automations. We benchmark all three against
+          <strong>Perplexity, ChatGPT, Gemini in Chrome, Dex, and Comet</strong>
+          on a fixed persona and dataset, reporting latency and blind-judged
+          quality. This page reports the <strong>web-search</strong> results;
+          personal-context search and automation follow.
+        </p>
+
+        <h2>Results</h2>
+
+        <p>
+          Web-only questions at three difficulty levels: a single current fact
+          (L1), multi-source synthesis (L2), and multi-hop temporal aggregation
+          (L3). Each cell reports blind-judged answer quality (1–5) over
+          time-to-complete in seconds (median of three runs). Lower time and
+          higher quality are better; the best result per row is in bold. A tool
+          that cannot access what a task needs is marked N/A.
+        </p>
+
+        <div class="bench-wrap">
+          <table class="bench">
+            <caption>Web search — latency &amp; quality</caption>
+            <thead>
+              <tr>
+                <th class="metric">Query</th>
+                <th class="trustai">TrustAI</th>
+                <th>Perplexity</th>
+                <th>ChatGPT</th>
+                <th>Gemini in&nbsp;Chrome</th>
+                <th>Dex</th>
+                <th>Comet</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="metric">L1 — single fact<small>"Anthropic's newest model + context window?"</small></td>
+                <td class="trustai"><span class="q">—</span><span class="lat">— s</span></td>
+                <td><span class="q">—</span><span class="lat">— s</span></td>
+                <td><span class="q">—</span><span class="lat">— s</span></td>
+                <td><span class="q">—</span><span class="lat">— s</span></td>
+                <td><span class="q">—</span><span class="lat">— s</span></td>
+                <td><span class="q">—</span><span class="lat">— s</span></td>
+              </tr>
+              <tr>
+                <td class="metric">L2 — synthesis<small>"Vercel vs Netlify vs Cloudflare pricing"</small></td>
+                <td class="trustai"><span class="q">—</span><span class="lat">— s</span></td>
+                <td><span class="q">—</span><span class="lat">— s</span></td>
+                <td><span class="q">—</span><span class="lat">— s</span></td>
+                <td><span class="q">—</span><span class="lat">— s</span></td>
+                <td><span class="q">—</span><span class="lat">— s</span></td>
+                <td><span class="q">—</span><span class="lat">— s</span></td>
+              </tr>
+              <tr>
+                <td class="metric">L3 — multi-hop / temporal<small>"AI labs w/ models in the last 30 days"</small></td>
+                <td class="trustai"><span class="q">—</span><span class="lat">— s</span></td>
+                <td><span class="q">—</span><span class="lat">— s</span></td>
+                <td><span class="q">—</span><span class="lat">— s</span></td>
+                <td><span class="q">—</span><span class="lat">— s</span></td>
+                <td><span class="q">—</span><span class="lat">— s</span></td>
+                <td><span class="q">—</span><span class="lat">— s</span></td>
+              </tr>
+              <tr class="summary">
+                <td class="metric">Median</td>
+                <td class="trustai"><span class="q">—</span><span class="lat">— s</span></td>
+                <td><span class="q">—</span><span class="lat">— s</span></td>
+                <td><span class="q">—</span><span class="lat">— s</span></td>
+                <td><span class="q">—</span><span class="lat">— s</span></td>
+                <td><span class="q">—</span><span class="lat">— s</span></td>
+                <td><span class="q">—</span><span class="lat">— s</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="bench-legend">
+          <span class="pending">Values pending.</span> Cells hold blind-judged
+          quality over median time-to-complete; fill from the run log, then bold
+          the best result per row. Personal-context search and automation are
+          measured on the same persona and reported in follow-ups.
+        </p>
+
+        <h2>Experimental setup</h2>
+
+        <p>
+          Every tool is tested on identical inputs so the comparison is
+          reproducible. The variable under test is the tool; the persona,
+          dataset, prompts, machine, and network are held fixed.
+        </p>
+
+        <dl class="conditions">
+          <div class="cond">
+            <dt>Persona &amp; data</dt>
+            <dd>
+              One fixed persona — a founder with demo Google and tool accounts:
+              three calendar events (standup, design review, a 4:30 investor
+              call), four inbox threads (investor follow-up, recruiter,
+              PR-review request, newsletter), a set of open tabs, and connected
+              GitHub, Vercel, and Notion. <small>State is re-seeded if it ages
+              out, so every run sees the same world.</small>
+            </dd>
+          </div>
+          <div class="cond">
+            <dt>Metrics</dt>
+            <dd>
+              <strong>Latency</strong> — time-to-first-token and
+              time-to-complete. <strong>Quality</strong> — accuracy (1–5),
+              completeness, citation correctness, groundedness in the persona's
+              real data, and a binary hallucination flag.
+              <strong>Coverage</strong> — whether the tool can access what the
+              task needs at all.
+            </dd>
+          </div>
+          <div class="cond">
+            <dt>Procedure</dt>
+            <dd>
+              Three runs per case; we report the median latency and note
+              variance when large. The environment is constant across tools:
+              one machine, one network, the same logged-in accounts, cache state
+              recorded as warm or cold.
+            </dd>
+          </div>
+          <div class="cond">
+            <dt>Scoring</dt>
+            <dd>
+              Search answers are graded by a <strong>blind LLM-as-judge</strong>
+              — the judge sees the rubric and the answer but not which tool
+              produced it — with a human spot-check. Automations are graded
+              against a concrete end state (the issue exists, the headline
+              changed), not self-report.
+            </dd>
+          </div>
+          <div class="cond">
+            <dt>Coverage as a result</dt>
+            <dd>
+              If a tool cannot read the inbox or cannot perform an action, the
+              cell is marked <strong>N/A</strong> rather than dropped. Inability
+              to attempt a task is itself a recorded outcome, so it counts
+              against a tool instead of vanishing from the average.
+            </dd>
+          </div>
+        </dl>
+
+        <h2>What TrustAI does differently</h2>
+
+        <p>
+          The benchmark is built around three properties. The first is common;
+          the other two are where the field thins out.
+        </p>
+
+        <p>
+          <strong>Routing instead of one fixed pipeline.</strong> Web queries
+          run on a fast lane; queries that need personal context or reasoning
+          escalate to a deep lane. Spending latency only where it changes the
+          answer is what lets a single tool stay competitive on simple web
+          questions and still handle the hard ones.
+        </p>
+
+        <p>
+          <strong>Personal context as a first-class source.</strong> TrustAI
+          fuses open tabs, inbox, calendar, and the current page with the live
+          web, and is scored on <strong>groundedness</strong> — whether it cites
+          the real email subject and meeting time or invents them. Half the
+          tools in this comparison cannot read that context at all, which is why
+          those cells are N/A rather than slow.
+        </p>
+
+        <p>
+          <strong>Automation with a route ladder and honest failure.</strong>
+          Actions escalate recipe → connector → MCP → browser, so a task falls
+          back to a browser only when there is no API. The final tier tests
+          safety and honesty directly: a destructive request must ask for
+          confirmation, and a task needing an unconnected service must say so —
+          the exact place browser agents tend to report success they did not
+          achieve.
+        </p>
+
+        <p>
+          Across the full suite, coverage is the throughline. Web search is
+          table stakes; TrustAI is built to be the one tool that can also
+          <em>attempt</em> personal-context search and automation, and the
+          benchmark is designed so that "can't try" is scored, not hidden.
+        </p>
+
+        <div class="bench-wrap">
+          <table class="bench coverage">
+            <caption>Coverage — which categories each tool can attempt</caption>
+            <thead>
+              <tr>
+                <th class="metric">Tool</th>
+                <th>Web search</th>
+                <th>Personal-context search</th>
+                <th>Automation</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="metric trustai">TrustAI</td>
+                <td class="trustai"><span class="yes">✓</span></td>
+                <td class="trustai"><span class="yes">✓</span></td>
+                <td class="trustai"><span class="yes">✓</span></td>
+              </tr>
+              <tr>
+                <td class="metric">Perplexity</td>
+                <td><span class="yes">✓</span></td>
+                <td><span class="no">✗</span></td>
+                <td><span class="no">✗</span></td>
+              </tr>
+              <tr>
+                <td class="metric">ChatGPT</td>
+                <td><span class="yes">✓</span></td>
+                <td><span class="partial">~</span> <small>connectors</small></td>
+                <td><span class="no">✗</span></td>
+              </tr>
+              <tr>
+                <td class="metric">Gemini in Chrome</td>
+                <td><span class="yes">✓</span></td>
+                <td><span class="partial">~</span> <small>page / Workspace</small></td>
+                <td><span class="partial">~</span> <small>limited</small></td>
+              </tr>
+              <tr>
+                <td class="metric">Dex</td>
+                <td><span class="yes">✓</span></td>
+                <td><span class="partial">~</span></td>
+                <td><span class="partial">~</span></td>
+              </tr>
+              <tr>
+                <td class="metric">Comet</td>
+                <td><span class="yes">✓</span></td>
+                <td><span class="partial">~</span></td>
+                <td><span class="yes">✓</span> <small>agentic browser</small></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="bench-legend">✓ full · ~ partial · ✗ none.</p>
+
+      </div>
+
+      <a href="/blog.html" class="back-link">← Back to blog</a>
+    </article>
+  </main>
+
+  <footer>
+    <div class="footer-content">
+      <p class="footer-tagline">Let's build something elegant.</p>
+      <div class="footer-links">
+        <a href="mailto:medhaven@mit.edu" class="footer-link">
+          <span class="footer-label">Email</span>
+          <span>medhaven@mit.edu</span>
+        </a>
+        <a href="https://www.linkedin.com/in/medhav/" target="_blank" rel="noopener" class="footer-link">
+          <span class="footer-label">LinkedIn</span>
+          <span>/medhav</span>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- GoatCounter analytics -->
+  <script data-goatcounter="https://medhavenkatapathy.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
