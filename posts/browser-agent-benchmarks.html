@@ -8,13 +8,11 @@
   <link rel="stylesheet" href="../style.css">
   <style>
     /* ── Browser agent benchmarks: interactive results table ────────────────
-       Scoped to this post. Prose inherits the site's Newsreader serif; the
-       table, controls, and methodology box use Inter for a research feel.
        Green (--sage) marks the leading tool(s); the diagonal split cell shows
        time (top-left) over quality (bottom-right), weighted equally. */
 
     .abstract {
-      font-family: 'Inter', -apple-system, sans-serif;
+      font-family: var(--site-font);
       font-size: 0.98rem;
       line-height: 1.7;
       color: var(--muted);
@@ -36,7 +34,7 @@
       margin: 1.5rem 0 1.25rem;
     }
     .seg {
-      font-family: 'Inter', -apple-system, sans-serif;
+      font-family: var(--site-font);
       font-size: 0.82rem;
       font-weight: 600;
       color: var(--muted);
@@ -73,7 +71,7 @@
       writing-mode: vertical-rl;
       text-orientation: mixed;
       transform: rotate(180deg);
-      font-family: 'Inter', -apple-system, sans-serif;
+      font-family: var(--site-font);
       font-size: 0.66rem;
       font-weight: 700;
       letter-spacing: 0.14em;
@@ -98,7 +96,7 @@
     table.bench {
       width: 100%;
       border-collapse: collapse;
-      font-family: 'Inter', -apple-system, sans-serif;
+      font-family: var(--site-font);
       font-size: 0.85rem;
       font-variant-numeric: tabular-nums;
     }
@@ -222,7 +220,7 @@
     .a-count { display: block; font-size: 0.95rem; font-weight: 700; color: var(--fg); }
 
     .bench-legend {
-      font-family: 'Inter', -apple-system, sans-serif;
+      font-family: var(--site-font);
       font-size: 0.78rem;
       color: var(--muted);
       line-height: 1.55;
@@ -231,7 +229,7 @@
 
     /* methodology box - research "conditions" definition list */
     .conditions {
-      font-family: 'Inter', -apple-system, sans-serif;
+      font-family: var(--site-font);
       margin: 1.5rem 0 0.5rem;
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -269,14 +267,13 @@
   </style>
 </head>
 <body>
-  <div class="grain"></div>
 
   <nav>
     <a href="/" class="nav-name">medha</a>
     <div class="nav-links">
       <a href="/blog.html">blog</a>
       <a href="mailto:medhaven@mit.edu">contact</a>
-      <button class="theme-toggle" aria-label="Toggle dark mode">&#9790;</button>
+
     </div>
   </nav>
 
@@ -776,22 +773,6 @@
   </footer>
 
   <script>
-    // Dark mode toggle (matches the rest of the site)
-    const toggle = document.querySelector('.theme-toggle');
-    const saved = localStorage.getItem('theme');
-    document.documentElement.setAttribute('data-theme', saved ?? 'light');
-    function updateToggleIcon() {
-      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-      toggle.innerHTML = isDark ? '&#9788;' : '&#9790;';
-    }
-    updateToggleIcon();
-    toggle.addEventListener('click', () => {
-      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-      const next = isDark ? 'light' : 'dark';
-      document.documentElement.setAttribute('data-theme', next);
-      localStorage.setItem('theme', next);
-      updateToggleIcon();
-    });
 
     // TOC active highlighting on scroll (matches muon post)
     (function () {

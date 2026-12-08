@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Implications of cache transfer on safety &ndash; Medha Venkatapathy</title>
+  <meta name="description" content="Implications of cache transfer on safety.">
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+  <nav>
+    <a href="/" class="nav-name">medha</a>
+    <div class="nav-links">
+      <a href="/blog.html">blog</a>
+      <a href="mailto:medhaven@mit.edu">contact</a>
+
+    </div>
+  </nav>
+
+  <!-- Password gate -->
+  <div class="im-gate" id="gate">
+    <div class="im-gate-card">
+      <svg class="im-gate-lock" viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="4" y="10" width="16" height="11" rx="2.5"></rect>
+        <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+        <circle cx="12" cy="15.5" r="1.4"></circle>
+      </svg>
+      <form id="gate-form" autocomplete="off">
+        <input type="password" id="gate-input" placeholder="password" aria-label="password" autocomplete="off" spellcheck="false">
+      </form>
+      <p class="im-gate-error" id="gate-error" role="alert"></p>
+    </div>
+  </div>
+
+  <!-- Protected content is injected here after unlock -->
+  <div class="blog-layout" id="protected" hidden>
+    <div class="article-wrapper" id="article-wrapper"></div>
+  </div>
+
+  <footer hidden id="footer">
+    <div class="footer-content">
+      <p class="footer-tagline">Reach out!</p>
+      <div class="footer-links">
+        <a href="mailto:medhaven@mit.edu" class="footer-link">
+          <span class="footer-label">Email</span>
+          <span>medhaven@mit.edu</span>
+        </a>
+        <a href="https://www.linkedin.com/in/medhav/" target="_blank" rel="noopener" class="footer-link">
+          <span class="footer-label">LinkedIn</span>
+          <span>/medhav</span>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+
+    // ===== Encrypted post gate =====
+    const PAYLOAD = {"salt": "sp7hU8ja0TYhofenUnulgw==", "iv": "1gaLnjr2GV4JjwL/", "iters": 200000, "ct": "+dar47a4zF01aBTD57yE9K/oOCH1/3qIMnhik/33v+1E4aN0Bnn+joVK61RgNE2+bNXQIpmtrm5KrlbJfjWnrM7rN7YUpsS4lGYaUYdNcCha2qxT90P4MVENh8daQRZM9ufr5mOc55AhC0lLp5KyyeM07XZGXPOq9lC1YccKm2MTZNG4TruajGFe5g4Ux0uf/ysg2hMTIAg/kePInAn4mtCeJOOx4G5P9REwipSeGqLjPX6XNHoywdaGEsNdg921k55jL8jTHl6PDIU9qB2aTk6aRpMtJ/vC7ueR9Sxn90Otuo/siI2tfSs1omDjv8U+5+aP0rWpIkjiblWqQtO6X/1sw5ZlZgnM0ChZvpkclK7reA=="};
+    const STORE_KEY = 'cache-translation-safety-post-pw';
+
+    const gate = document.getElementById('gate');
+    const card = document.querySelector('.im-gate-card');
+    const form = document.getElementById('gate-form');
+    const input = document.getElementById('gate-input');
+    const errEl = document.getElementById('gate-error');
+    const protectedEl = document.getElementById('protected');
+    const wrapper = document.getElementById('article-wrapper');
+    const footer = document.getElementById('footer');
+
+    const enc = new TextEncoder();
+    function b64ToBytes(b64) {
+      const bin = atob(b64);
+      const u = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+      return u;
+    }
+    async function deriveKey(pw, salt, iters) {
+      const base = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveKey']);
+      return crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt, iterations: iters, hash: 'SHA-256' },
+        base,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['decrypt']
+      );
+    }
+    async function decrypt(pw) {
+      const key = await deriveKey(pw, b64ToBytes(PAYLOAD.salt), PAYLOAD.iters);
+      const buf = await crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv: b64ToBytes(PAYLOAD.iv) },
+        key,
+        b64ToBytes(PAYLOAD.ct)
+      );
+      return new TextDecoder().decode(buf);
+    }
+
+    function reveal(html) {
+      wrapper.innerHTML = html;
+      gate.remove();
+      protectedEl.hidden = false;
+      footer.hidden = false;
+      document.title = 'Implications of cache transfer on safety – Medha Venkatapathy';
+      initToc();
+    }
+
+    async function attempt(pw, fromStore) {
+      try {
+        const html = await decrypt(pw);
+        try { sessionStorage.setItem(STORE_KEY, pw); } catch (e) {}
+        reveal(html);
+        return true;
+      } catch (e) {
+        if (!fromStore) {
+          errEl.textContent = 'Wrong password';
+          card.classList.remove('im-shake');
+          // reflow to restart the shake animation
+          void card.offsetWidth;
+          card.classList.add('im-shake');
+          input.select();
+        }
+        return false;
+      }
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const pw = input.value;
+      if (!pw) return;
+      input.disabled = true;
+      await attempt(pw, false);
+      input.disabled = false;
+      input.focus();
+    });
+
+    // Auto-unlock if already entered this session; otherwise focus the field
+    (function () {
+      let pw = null;
+      try { pw = sessionStorage.getItem(STORE_KEY); } catch (e) {}
+      if (pw) { attempt(pw, true); }
+      else { try { input.focus(); } catch (e) {} }
+    })();
+
+    // ===== TOC active highlighting (runs after content is injected) =====
+    function initToc() {
+      const tocLinks = document.querySelectorAll('.article-toc a');
+      const headings = [];
+      tocLinks.forEach(link => {
+        const id = link.getAttribute('href').slice(1);
+        const el = document.getElementById(id);
+        if (el) headings.push({ el, link });
+      });
+      function onScroll() {
+        let current = headings[0];
+        for (const h of headings) {
+          if (h.el.getBoundingClientRect().top <= 120) current = h;
+        }
+        tocLinks.forEach(l => l.classList.remove('toc-active'));
+        if (current) current.link.classList.add('toc-active');
+      }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+    }
+  </script>
+
+  <!-- GoatCounter analytics -->
+  <script data-goatcounter="https://medhavenkatapathy.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

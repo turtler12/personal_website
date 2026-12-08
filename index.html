@@ -5,100 +5,173 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Medha Venkatapathy</title>
   <meta name="description" content="CS × Physics at MIT. Research, tools, and occasional thoughts.">
-  <link rel="stylesheet" href="style.css">
+  <link rel="preload" href="assets/fonts/livvic-400-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/fonts/livvic.css">
+  <link rel="stylesheet" href="style.css?v=livvic">
 </head>
-<body>
-  <div class="grain"></div>
-  <canvas id="constellation-canvas" aria-hidden="true"></canvas>
+<body class="home-page">
 
   <nav>
-    <a href="/" class="nav-name">medha</a>
+    <a href="/" class="nav-name">Medha Venkatapathy</a>
     <div class="nav-links">
-      <a href="mailto:medhaven@mit.edu">contact</a>
-      <button class="theme-toggle" aria-label="Toggle dark mode">&#9790;</button>
+      <a href="/blog.html">research</a>
+      <a href="#" onclick="promptForCV(event)">CV</a>
+      <a href="mailto:medhaven@mit.edu" class="header-email" aria-label="Email" title="Email">
+          <svg class="email-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <rect x="3" y="5" width="18" height="14" rx="2"/>
+            <path d="m4 7 8 6 8-6"/>
+          </svg>
+      </a>
+
     </div>
   </nav>
 
   <main>
     <section class="hero reveal" id="hero">
-      <div class="hero-blob hero-blob-rose" aria-hidden="true"></div>
-      <div class="hero-blob hero-blob-gold" aria-hidden="true"></div>
       <div class="hero-content">
         <div class="hero-text">
-          <p class="eyebrow">CS × Physics at MIT</p>
-          <h1>Medha Venkatapathy</h1>
-          <p class="intro">
-            Hi! I like ML research, AI alignment, and building useful tools. My research is advised by Morris Yau and Jacob Andreas. Long term, I want to build a company that pushes the frontier of science forward and actually allows people to benefit from it.
-          </p>
-          <div class="hero-tags">
-            <span class="tag tag-rose">machine learning</span>
-            <span class="tag tag-sage">physics</span>
-            <span class="tag tag-gold">systems</span>
-          </div>
+          <h1 class="visually-hidden">Medha Venkatapathy</h1>
+          <p class="intro">Hello! I am a Master's student at MIT, studying CS and physics. My research is advised by <a href="https://morrisyau.com/">Morris Yau</a> and <a href="https://www.mit.edu/~jda/">Jacob Andreas</a> and I'm interested in the intersection of NLP and Alignment. Currently, I'm taking a gap to work on building <a href="https://onetriangle.ai/blog/cache-transfer">onetriangle.ai</a> where we focus on kv-cache transfer.</p>
+          <p class="intro">Outside of work, I enjoy scootering through SF's hills, forcing myself to go to gym classes, and baking questionable cakes.</p>
         </div>
-        <div class="hero-photo">
-          <img src="for_fun_pictures/professional_picture_medha_small.jpg" alt="Photo of Medha Venkatapathy" class="portrait">
-        </div>
+        <button class="hero-photo photo-flip" type="button" aria-label="Flip between portrait and turtle photo" aria-pressed="false">
+          <span class="photo-flip-inner">
+            <span class="photo-front">
+              <img src="for_fun_pictures/professional_picture_medha_small.jpg" alt="" class="portrait">
+              <span class="photo-flip-hint" aria-hidden="true">
+                <svg viewBox="0 0 90 90" focusable="false">
+                  <defs>
+                    <linearGradient id="page-fold" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0" stop-color="#4c8261"/>
+                      <stop offset="0.55" stop-color="#2e6c47"/>
+                      <stop offset="1" stop-color="#185733"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M6 90C35 84 59 64 89 44L90 90Z" fill="#c6dbce"/>
+                  <path d="M6 90C32 81 45 58 55 25L89 44C59 64 35 84 6 90Z" fill="url(#page-fold)"/>
+                  <path d="M6 90C35 84 59 64 89 44" fill="none" stroke="#2e6c47" stroke-width="1" opacity=".7"/>
+                </svg>
+              </span>
+            </span>
+            <img src="assets/turtle.webp" alt="" class="portrait photo-back">
+          </span>
+        </button>
       </div>
     </section>
 
-    <section class="section research-section reveal" id="research">
-      <h2><span class="section-icon">01</span>Research / Projects</h2>
-      <div class="project-list">
-        <a href="https://trytrust.ai/" target="_blank" rel="noopener" class="project-row project-row-link project-row-featured">
-          <span class="project-number">01</span>
-          <div class="project-heading">
-            <h3>OneTriangle</h3>
-            <span class="project-domain project-domain-rose">ML</span>
-          </div>
-          <p>Building cheaper and faster inference by optimizing prefill</p>
-          <span class="project-arrow" aria-hidden="true">↗</span>
-        </a>
-        <div class="project-row">
-          <span class="project-number">02</span>
-          <div class="project-heading">
-            <h3>Post-training & optimization</h3>
-            <span class="project-domain project-domain-rose">ML</span>
-          </div>
-          <p>Efficient RLHF, orthogonal/manifold methods, and speedrunning modded-nanogpt</p>
+    <div class="intro-divider" aria-hidden="true">
+      <span class="divider-dots"></span>
+      <span class="divider-line"></span>
+      <span class="divider-motif">⊹ ⊱ ⊰ ⊹</span>
+      <span class="divider-line"></span>
+      <span class="divider-dots"></span>
+    </div>
+
+    <section class="section timeline-section reveal" id="timeline" aria-labelledby="timeline-title">
+      <h2 id="timeline-title">Life story</h2>
+      <div class="timeline-ruler" aria-hidden="true">
+        <div class="timeline-scale">
+          <span class="timeline-year" style="--position: 0.000%">2021</span>
+          <span class="timeline-year" style="--position: 6.000%">2022</span>
+          <span class="timeline-year" style="--position: 12.000%">2023</span>
+          <span class="timeline-year" style="--position: 34.368%">2024</span>
+          <span class="timeline-year" style="--position: 56.797%">2025</span>
+          <span class="timeline-year" style="--position: 79.164%">2026</span>
+          <span class="timeline-now">Now</span>
         </div>
-        <div class="project-row">
-          <span class="project-number">03</span>
-          <div class="project-heading">
-            <h3>Gravitational-wave analysis</h3>
-            <span class="project-domain project-domain-sage">Physics</span>
-          </div>
-          <p>Coherence dashboards and analysis scripts for detector artifacts and cross-channel effects.</p>
+        <div class="timeline-rail">
+          <span class="timeline-mark timeline-camp" data-start="2021-01-01" style="--start: 0.000%;"></span>
+          <span class="timeline-mark timeline-project" data-end="2023-07-01" data-start="2022-01-01" style="--start: 6.000%; --length: 17.092%;"></span>
+          <span class="timeline-mark timeline-mit" data-start="2023-09-01" style="--start: 26.891%;"></span>
+          <span class="timeline-mark timeline-misti" data-end="2024-09-01" data-start="2024-06-01" style="--start: 43.682%; --length: 5.638%;"></span>
+          <span class="timeline-mark timeline-lincoln" data-end="2025-09-01" data-start="2025-06-01" style="--start: 66.050%; --length: 5.638%;"></span>
+          <span class="timeline-mark timeline-muon" data-end="2027-01-01" data-start="2025-01-01" style="--start: 56.797%; --length: 43.203%;"></span>
+          <span class="timeline-mark timeline-yc" data-start="2026-05-01" style="--start: 86.518%;"></span>
         </div>
-        <div class="project-row">
-          <span class="project-number">04</span>
-          <div class="project-heading">
-            <h3>Physics in defence</h3>
-            <span class="project-domain project-domain-gold">Systems</span>
-          </div>
-          <p>Trajectory modeling and resource-allocation prototypes for Golden Dome using RL and LP algorithms.</p>
-        </div>
+        <svg class="timeline-connectors" viewBox="0 0 1000 56" preserveAspectRatio="none" focusable="false">
+          <line class="timeline-camp" x1="0.00" y1="0" x2="4.00" y2="56"/>
+          <line class="timeline-project" x1="145.46" y1="0" x2="146.86" y2="56"/>
+          <line class="timeline-mit" x1="268.91" y1="0" x2="289.71" y2="56"/>
+          <line class="timeline-misti" x1="465.01" y1="0" x2="432.57" y2="56"/>
+          <line class="timeline-lincoln" x1="688.69" y1="0" x2="575.43" y2="56"/>
+          <line class="timeline-muon" x1="783.98" y1="0" x2="718.29" y2="56"/>
+          <line class="timeline-yc" x1="865.18" y1="0" x2="861.14" y2="56"/>
+        </svg>
       </div>
+      <ol class="timeline">
+        <li class="timeline-camp">
+          <div class="timeline-entry">
+            <span class="timeline-date">2021</span>
+            <h3>USA Physics Camp</h3>
+          </div>
+        </li>
+        <li class="timeline-project">
+          <div class="timeline-entry">
+            <span class="timeline-date">2022–2023</span>
+            <h3>Researched mass of Muon particles in Project 8</h3>
+            <p>Presented at Johannes Gutenburg Uni in Mainz, May 2023</p>
+          </div>
+        </li>
+        <li class="timeline-mit">
+          <div class="timeline-entry">
+            <span class="timeline-date">2023</span>
+            <h3>Entered MIT!</h3>
+            <p>life-changing</p>
+          </div>
+        </li>
+        <li class="timeline-misti">
+          <div class="timeline-entry">
+            <span class="timeline-date">Summer 2024</span>
+            <h3><a href="https://github.com/turtler12/pendulum-seismic-isolation">MISTI Italy</a></h3>
+            <p>Astrophysics research at Uni of Pisa (VIRGO)</p>
+          </div>
+        </li>
+        <li class="timeline-lincoln">
+          <div class="timeline-entry">
+            <span class="timeline-date">Summer 2025</span>
+            <h3>Lincoln Lab: ML in defense</h3>
+            <p>golden dome, thought a lot about impact</p>
+          </div>
+        </li>
+        <li class="timeline-muon">
+          <div class="timeline-entry">
+            <span class="timeline-date">2025–2026</span>
+            <h3>Started muon optimizer research</h3>
+            <p>thank you <a href="https://www.mit.edu/~jda/">Jacob Andreas</a> and <a href="https://morrisyau.com/">Morris Yao</a></p>
+          </div>
+        </li>
+        <li class="timeline-yc">
+          <div class="timeline-entry">
+            <span class="timeline-date">May 2026</span>
+            <h3>YC</h3>
+            <p>learned a lot, failed a lot, <a href="https://onetriangle.ai/blog/cache-transfer">onetriangle.ai</a></p>
+          </div>
+        </li>
+      </ol>
     </section>
 
     <div class="section-divider reveal"><span class="divider-dot"></span></div>
     <section class="section writing-section reveal" id="writing">
-      <h2><span class="section-icon">02</span>Writing</h2>
+      <h2>Research</h2>
       <div class="post-list">
+        <a href="/posts/cache-translation-ai-safety.html" class="post-preview">
+          <span class="post-title">Implications of cache transfer on safety</span>
+          <span class="post-meta">Nov 2026</span>
+        </a>
         <a href="/posts/interaction-models.html" class="post-preview">
           <span class="post-title">Thoughts on Interaction Models</span>
-          <span class="post-meta"><span class="post-tag">ML</span> Jun 2026</span>
+          <span class="post-meta">Jun 2026</span>
         </a>
         <a href="/posts/muon.html" class="post-preview">
           <span class="post-title">What Really Matters Inside Muon</span>
-          <span class="post-meta"><span class="post-tag">ML</span> Feb 2026</span>
+          <span class="post-meta">Feb 2026</span>
         </a>
       </div>
     </section>
 
     <div class="section-divider reveal"><span class="divider-dot"></span></div>
     <section class="section fun-section reveal" id="fun">
-      <h2><span class="section-icon">03</span>For fun</h2>
+      <h2>For fun</h2>
       <div class="fun-grid">
         <div class="fun-item fun-item-image-only" data-lightbox>
           <img src="for_fun_pictures/animals_small.jpg" alt="Petting animals" class="fun-image-full">
@@ -120,20 +193,29 @@
     <div class="footer-content">
       <p class="footer-tagline">Reach out!</p>
       <div class="footer-links">
-        <a href="mailto:medhaven@mit.edu" class="footer-link">
-          <span>Email</span>
+        <a href="mailto:medhaven@mit.edu" class="footer-link footer-icon" aria-label="Email" title="Email">
+          <svg class="email-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <rect x="3" y="5" width="18" height="14" rx="2"/>
+            <path d="m4 7 8 6 8-6"/>
+          </svg>
         </a>
-        <a href="https://www.linkedin.com/in/medhav/" target="_blank" rel="noopener" class="footer-link">
-          <span>LinkedIn</span>
+        <a href="https://www.linkedin.com/in/medhav/" target="_blank" rel="noopener" class="footer-link footer-icon" aria-label="LinkedIn" title="LinkedIn">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M19 0H5a5 5 0 0 0-5 5v14a5 5 0 0 0 5 5h14a5 5 0 0 0 5-5V5a5 5 0 0 0-5-5ZM8.4 19.2H5.3V9.3h3.1v9.9ZM6.9 7.9a1.8 1.8 0 1 1 0-3.6 1.8 1.8 0 0 1 0 3.6Zm12.3 11.3h-3.1v-4.8c0-1.1 0-2.6-1.6-2.6s-1.9 1.2-1.9 2.5v4.9H9.5V9.3h3v1.4h.1a3.3 3.3 0 0 1 2.9-1.6c3.1 0 3.7 2 3.7 4.7v5.4Z"/>
+          </svg>
         </a>
         <a href="#" onclick="promptForCV(event)" class="footer-link">
           <span>CV</span>
         </a>
-        <a href="https://github.com/turtler12" target="_blank" rel="noopener" class="footer-link">
-          <span>GitHub</span>
+        <a href="https://github.com/turtler12" target="_blank" rel="noopener" class="footer-link footer-icon" aria-label="GitHub" title="GitHub">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.8.1-.8.1-.8 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.7.2 2.9.1 3.2a4.7 4.7 0 0 1 1.2 3.2c0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A12 12 0 0 0 12 .3Z"/>
+          </svg>
         </a>
-        <a href="https://x.com/medha_rv" target="_blank" rel="noopener" class="footer-link">
-          <span>Twitter</span>
+        <a href="https://x.com/medha_rv" target="_blank" rel="noopener" class="footer-link footer-icon" aria-label="X (Twitter)" title="X (Twitter)">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M18.9 2h3.2l-7 8 8.2 12h-6.4l-5-7.2L5.6 22H2.4l7.9-9L2.4 2H9l4.5 6.5L18.9 2Zm-1.1 18h1.8L8.1 3.9H6.2L17.8 20Z"/>
+          </svg>
         </a>
       </div>
     </div>
@@ -153,9 +235,9 @@
     <svg viewBox="0 0 36 36">
       <defs>
         <linearGradient id="petal-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#c45d5d"/>
-          <stop offset="50%" stop-color="#b8860b"/>
-          <stop offset="100%" stop-color="#5d8a6b"/>
+          <stop offset="0%" stop-color="#185733"/>
+          <stop offset="50%" stop-color="#7aa787"/>
+          <stop offset="100%" stop-color="#185733"/>
         </linearGradient>
       </defs>
       <!-- Track -->
@@ -180,23 +262,48 @@
       }
     }
 
-    // === 1. Dark Mode Toggle ===
-    const toggle = document.querySelector('.theme-toggle');
-    const saved = localStorage.getItem('theme');
-    // Default to light if no preference saved yet
-    document.documentElement.setAttribute('data-theme', saved ?? 'light');
-    function updateToggleIcon() {
-      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-      toggle.innerHTML = isDark ? '&#9788;' : '&#9790;';
-    }
-    updateToggleIcon();
-    toggle.addEventListener('click', () => {
-      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-      const next = isDark ? 'light' : 'dark';
-      document.documentElement.setAttribute('data-theme', next);
-      localStorage.setItem('theme', next);
-      updateToggleIcon();
+
+    const photoFlip = document.querySelector('.photo-flip');
+    photoFlip.addEventListener('click', () => {
+      const showingTurtle = photoFlip.getAttribute('aria-pressed') === 'true';
+      photoFlip.setAttribute('aria-pressed', String(!showingTurtle));
     });
+
+    // Position timeline marks on the same calendar scale.
+    (function () {
+      const origin = Date.UTC(2021, 0, 1);
+      const today = new Date();
+      const now = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+      const boundary = Date.UTC(2023, 0, 1);
+      const position = value => {
+        const clamped = Math.max(origin, Math.min(now, value));
+        if (now <= boundary) return (clamped - origin) / Math.max(now - origin, 1) * 100;
+        if (clamped <= boundary) return (clamped - origin) / (boundary - origin) * 12;
+        return 12 + (clamped - boundary) / (now - boundary) * 88;
+      };
+      const connectors = document.querySelectorAll('.timeline-connectors line');
+      document.querySelectorAll('.timeline-rail [data-start]').forEach((item, index) => {
+        const start = position(Date.parse(item.dataset.start));
+        const end = item.dataset.end ? position(Date.parse(item.dataset.end)) : start;
+        item.style.setProperty('--start', start + '%');
+        if (item.dataset.end) {
+          item.style.setProperty('--length', Math.max(0, end - start) + '%');
+        }
+        connectors[index].setAttribute('x1', ((start + end) / 2) * 10);
+      });
+      const scale = document.querySelector('.timeline-scale');
+      const nowLabel = scale.querySelector('.timeline-now');
+      scale.querySelectorAll('.timeline-year').forEach(label => label.remove());
+      for (let year = 2021; year <= today.getFullYear(); year++) {
+        const date = Date.UTC(year, 0, 1);
+        if (now - date < 90 * 86400000) continue;
+        const label = document.createElement('span');
+        label.className = 'timeline-year';
+        label.style.setProperty('--position', position(date) + '%');
+        label.textContent = year;
+        scale.insertBefore(label, nowLabel);
+      }
+    })();
 
     // === 2. Scroll-Triggered Animations ===
     const reveals = document.querySelectorAll('.reveal');
@@ -305,154 +412,6 @@
       });
     })();
 
-    // === 10. Constellation Particle Background ===
-    (function () {
-      const canvas = document.getElementById('constellation-canvas');
-      const ctx = canvas.getContext('2d');
-
-      // Palette matched to site accent colors
-      const COLORS = ['#c45d5d', '#b8860b', '#5d8a6b', '#d4a5a5', '#d4c4a0', '#a5c4ad'];
-      const PARTICLE_COUNT = 55;
-      const CONNECTION_DIST = 130;
-      const SPEED = 0.28;
-
-      let W, H, particles;
-
-      function resize() {
-        W = canvas.width  = window.innerWidth;
-        H = canvas.height = window.innerHeight;
-      }
-
-      function makeParticle() {
-        return {
-          x: Math.random() * W,
-          y: Math.random() * H,
-          vx: (Math.random() - 0.5) * SPEED,
-          vy: (Math.random() - 0.5) * SPEED,
-          r: 1.5 + Math.random() * 1.5,
-          color: COLORS[Math.floor(Math.random() * COLORS.length)],
-        };
-      }
-
-      function init() {
-        resize();
-        particles = Array.from({ length: PARTICLE_COUNT }, makeParticle);
-      }
-
-      function isDark() {
-        return document.documentElement.getAttribute('data-theme') === 'dark';
-      }
-
-      // Returns 0–1: 1 = inside content column, ~0.15 = far outside
-      const MAX_W = 900;
-      const FADE_BAND = 80; // px of soft transition at column edges
-      function columnAlpha(x) {
-        const half = Math.min(W / 2, MAX_W / 2 + 32); // 32px nav padding
-        const dist = Math.abs(x - W / 2) - half;
-        if (dist <= 0) return 1;
-        if (dist >= FADE_BAND) return 0.15;
-        return 1 - (dist / FADE_BAND) * 0.85;
-      }
-
-      function draw() {
-        ctx.clearRect(0, 0, W, H);
-
-        // Update positions
-        for (const p of particles) {
-          p.x += p.vx;
-          p.y += p.vy;
-          if (p.x < 0) p.x = W;
-          if (p.x > W) p.x = 0;
-          if (p.y < 0) p.y = H;
-          if (p.y > H) p.y = 0;
-        }
-
-        // Draw connections
-        for (let i = 0; i < particles.length; i++) {
-          for (let j = i + 1; j < particles.length; j++) {
-            const a = particles[i], b = particles[j];
-            const dx = a.x - b.x, dy = a.y - b.y;
-            const dist = Math.hypot(dx, dy);
-            if (dist < CONNECTION_DIST) {
-              const colA = Math.min(columnAlpha(a.x), columnAlpha(b.x));
-              const alpha = (1 - dist / CONNECTION_DIST) * (isDark() ? 0.25 : 0.18) * colA;
-              ctx.beginPath();
-              ctx.moveTo(a.x, a.y);
-              ctx.lineTo(b.x, b.y);
-              ctx.strokeStyle = `rgba(${isDark() ? '160,154,144' : '100,90,80'},${alpha})`;
-              ctx.lineWidth = 0.8;
-              ctx.stroke();
-            }
-          }
-        }
-
-        // Draw dots
-        for (const p of particles) {
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fillStyle = p.color;
-          ctx.globalAlpha = (isDark() ? 0.5 : 0.6) * columnAlpha(p.x);
-          ctx.fill();
-          ctx.globalAlpha = 1;
-        }
-
-        requestAnimationFrame(draw);
-      }
-
-      // Click to scatter nearby particles
-      window.addEventListener('click', (e) => {
-        const SCATTER_RADIUS = 120;
-        const SCATTER_FORCE = 3.5;
-        for (const p of particles) {
-          const dx = p.x - e.clientX;
-          const dy = p.y - (e.clientY + window.scrollY);
-          const dist = Math.hypot(dx, dy);
-          if (dist < SCATTER_RADIUS && dist > 0) {
-            const force = (1 - dist / SCATTER_RADIUS) * SCATTER_FORCE;
-            p.vx += (dx / dist) * force;
-            p.vy += (dy / dist) * force;
-            // Dampen back to normal speed over time
-            setTimeout(() => {
-              p.vx *= 0.1;
-              p.vy *= 0.1;
-              // Restore gentle drift
-              if (Math.abs(p.vx) < 0.05) p.vx = (Math.random() - 0.5) * SPEED;
-              if (Math.abs(p.vy) < 0.05) p.vy = (Math.random() - 0.5) * SPEED;
-            }, 800);
-          }
-        }
-      });
-
-      init();
-      draw();
-      window.addEventListener('resize', resize);
-    })();
-
-    // === 8. Cursor Sparkle Trail ===
-    (function () {
-      // Gradient sequence: rose → gold → sage, cycling
-      const colors = ['#c45d5d', '#c47a3a', '#b8860b', '#7aaa80', '#5d8a6b'];
-      let colorIdx = 0;
-      let lastX = -999, lastY = -999;
-      const MIN_DIST = 28; // more spacing = fewer dots
-
-      window.addEventListener('mousemove', (e) => {
-        if (Math.hypot(e.clientX - lastX, e.clientY - lastY) < MIN_DIST) return;
-        lastX = e.clientX;
-        lastY = e.clientY;
-
-        const el = document.createElement('div');
-        el.className = 'sparkle';
-        el.style.cssText = `
-          left: ${e.clientX - 2}px;
-          top:  ${e.clientY - 2}px;
-          background: ${colors[colorIdx % colors.length]};
-        `;
-        colorIdx++;
-        document.body.appendChild(el);
-        el.addEventListener('animationend', () => el.remove());
-      });
-    })();
   </script>
 
   <!-- GoatCounter analytics -->

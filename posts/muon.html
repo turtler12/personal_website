@@ -18,14 +18,13 @@
     });"></script>
 </head>
 <body>
-  <div class="grain"></div>
 
   <nav>
     <a href="/" class="nav-name">medha</a>
     <div class="nav-links">
       <a href="/blog.html">blog</a>
       <a href="mailto:medhaven@mit.edu">contact</a>
-      <button class="theme-toggle" aria-label="Toggle dark mode">&#9790;</button>
+
     </div>
   </nav>
 
@@ -227,22 +226,6 @@
   <button class="edit-save" id="edit-save">Save</button>
 
   <script>
-    // Dark mode toggle
-    const toggle = document.querySelector('.theme-toggle');
-    const saved = localStorage.getItem('theme');
-    document.documentElement.setAttribute('data-theme', saved ?? 'light');
-    function updateToggleIcon() {
-      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-      toggle.innerHTML = isDark ? '&#9788;' : '&#9790;';
-    }
-    updateToggleIcon();
-    toggle.addEventListener('click', () => {
-      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-      const next = isDark ? 'light' : 'dark';
-      document.documentElement.setAttribute('data-theme', next);
-      localStorage.setItem('theme', next);
-      updateToggleIcon();
-    });
 
     // TOC active highlighting
     (function () {

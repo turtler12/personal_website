@@ -13,7 +13,7 @@
        gold — the same three-accent system as the rest of the site. */
 
     .ts-lede {
-      font-family: 'Inter', -apple-system, sans-serif;
+      font-family: var(--site-font);
       font-size: 0.98rem;
       line-height: 1.7;
       color: var(--muted);
@@ -39,7 +39,7 @@
     .ts-svg { width: 100%; height: auto; display: block; overflow: visible; }
 
     /* ── Phase band headers ── */
-    .ts-phase { font-family: 'Inter', -apple-system, sans-serif; font-weight: 700;
+    .ts-phase { font-family: var(--site-font); font-weight: 700;
       font-size: 15px; letter-spacing: 0.01em; text-anchor: middle; }
     .ts-phase.ctx  { fill: var(--sage); }
     .ts-phase.ui   { fill: var(--rose); }
@@ -89,10 +89,10 @@
       50%      { opacity: 1; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.05)); }
     }
 
-    .ts-t { font-family: 'Inter', -apple-system, sans-serif; font-weight: 600;
+    .ts-t { font-family: var(--site-font); font-weight: 600;
       font-size: 14px; fill: var(--fg); text-anchor: middle; }
     .ts-t.sm { font-size: 12.5px; }
-    .ts-s { font-family: 'Inter', -apple-system, sans-serif; font-weight: 500;
+    .ts-s { font-family: var(--site-font); font-weight: 500;
       font-size: 10.5px; text-anchor: middle; }
     .ts-node.ctx  .ts-s { fill: var(--sage); }
     .ts-node.ui   .ts-s { fill: var(--rose); }
@@ -102,7 +102,7 @@
     .ts-hub { fill: url(#ts-hub-grad); stroke: none;
       transform-box: fill-box; transform-origin: center;
       animation: ts-hubpulse 8s ease-in-out infinite; }
-    .ts-hub-t { font-family: 'Inter', -apple-system, sans-serif; font-weight: 700;
+    .ts-hub-t { font-family: var(--site-font); font-weight: 700;
       font-size: 15px; fill: #fff; text-anchor: middle; letter-spacing: 0.01em; }
     @keyframes ts-hubpulse {
       0%, 100% { filter: drop-shadow(0 0 0 rgba(196,93,93,0)); }
@@ -141,7 +141,7 @@
     /* ── Legend ── */
     .ts-legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1.4rem;
       justify-content: center; align-items: center;
-      font-family: 'Inter', -apple-system, sans-serif; font-size: 0.8rem;
+      font-family: var(--site-font); font-size: 0.8rem;
       color: var(--muted); padding: 0.9rem 0.5rem 0.4rem; }
     .ts-key { display: inline-flex; align-items: center; gap: 0.45rem; }
     .ts-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
@@ -151,7 +151,7 @@
     .ts-dot.comet { background: radial-gradient(circle at 35% 35%, var(--rose), var(--gold));
       box-shadow: 0 0 6px var(--rose-muted); }
 
-    .ts-cap { font-family: 'Inter', -apple-system, sans-serif; font-size: 0.82rem;
+    .ts-cap { font-family: var(--site-font); font-size: 0.82rem;
       color: var(--muted); text-align: center; font-style: italic; margin: 0.4rem 0 0; }
 
     @media (max-width: 620px) {
@@ -167,14 +167,13 @@
   </style>
 </head>
 <body>
-  <div class="grain"></div>
 
   <nav>
     <a href="/" class="nav-name">medha</a>
     <div class="nav-links">
       <a href="/blog.html">blog</a>
       <a href="mailto:medhaven@mit.edu">contact</a>
-      <button class="theme-toggle" aria-label="Toggle dark mode">&#9790;</button>
+
     </div>
   </nav>
 
@@ -453,24 +452,6 @@
     </div>
   </footer>
 
-  <script>
-    // Dark mode toggle (mirrors the homepage; theme persists via localStorage)
-    const toggle = document.querySelector('.theme-toggle');
-    const saved = localStorage.getItem('theme');
-    document.documentElement.setAttribute('data-theme', saved ?? 'light');
-    function updateToggleIcon() {
-      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-      toggle.innerHTML = isDark ? '&#9788;' : '&#9790;';
-    }
-    updateToggleIcon();
-    toggle.addEventListener('click', () => {
-      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-      const next = isDark ? 'light' : 'dark';
-      document.documentElement.setAttribute('data-theme', next);
-      localStorage.setItem('theme', next);
-      updateToggleIcon();
-    });
-  </script>
 
   <!-- GoatCounter analytics -->
   <script data-goatcounter="https://medhavenkatapathy.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
