@@ -675,8 +675,14 @@ main {
 }
 
 button.interest-print { cursor: zoom-in; }
-.interest-travel summary { list-style: none; cursor: pointer; }
-.interest-travel summary::-webkit-details-marker { display: none; }
+.travel-disclosure { display: contents; }
+.travel-disclosure::details-content { display: contents; }
+.travel-disclosure:not([open]) .travel-panel { display: none; }
+.interest-board:has(.travel-disclosure[open]) {
+  grid-template-areas: "hiking title travel" "places places places" "animals . food";
+}
+.interest-travel { display: block; list-style: none; cursor: pointer; }
+.interest-travel::-webkit-details-marker { display: none; }
 .interest-travel .interest-label { display: flex; align-items: center; justify-content: space-between; }
 .interest-travel .interest-label::after {
   content: "";
@@ -687,34 +693,63 @@ button.interest-print { cursor: zoom-in; }
   border-width: 0 1.5px 1.5px 0;
   transform: rotate(45deg);
 }
-.interest-travel[open] { z-index: 2; }
-.interest-travel[open] .interest-label::after { transform: rotate(225deg); }
+.travel-disclosure[open] .interest-label::after { transform: rotate(225deg); }
 .interest-board :focus-visible { outline: 2px solid #216642; outline-offset: 3px; }
 
 .travel-panel {
-  position: absolute;
-  top: 100%;
-  inset-inline: -1px;
-  padding: 0.7rem;
-  background: #fffefa;
-  border: 1px solid #dedbd1;
-  border-top-style: dashed;
-  box-shadow: 0 5px 8px #302b2017;
+  grid-area: places;
+  width: 100%;
+  padding: 0.9rem 0.2rem 0.65rem;
+  border-block: 1px dashed #b9c7b7;
   color: #234f35;
 }
-.travel-panel ul {
+.destination-gallery {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.28rem 0.4rem;
-  list-style: none;
-  font-size: 0.9rem;
-  line-height: 1.35;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+  gap: 0.7rem;
 }
-.travel-panel li:last-child { grid-column: 1 / -1; }
-.travel-panel em { color: #556554; white-space: nowrap; }
-.travel-panel button {
+.destination-card {
+  padding: 0.3rem;
+  border: 1px solid #dedbd1;
+  background: #fffefa;
+  box-shadow: 0 2px 4px #302b2010;
+}
+.destination-card img {
   display: block;
-  margin-top: 0.6rem;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+.destination-card h3 {
+  padding: 0.4rem 0.2rem 0.1rem;
+  font-size: 0.97rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+.destination-card em {
+  display: block;
+  color: #556554;
+  font-size: 0.78rem;
+  font-weight: 400;
+}
+.travel-panel-footer, .travel-panel-footer ul {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.travel-panel-footer {
+  justify-content: space-between;
+  margin-top: 0.65rem;
+  font-size: 0.85rem;
+}
+.travel-panel-footer ul {
+  list-style: none;
+}
+.travel-panel-footer li + li { border-left: 1px solid #bac7b9; padding-left: 0.45rem; }
+.travel-panel button {
   background: transparent;
   border: none;
   color: inherit;
@@ -722,6 +757,16 @@ button.interest-print { cursor: zoom-in; }
   text-decoration: underline dotted;
   text-underline-offset: 3px;
   cursor: zoom-in;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .destination-card { animation: unfold-photo 180ms ease-out both; }
+  .destination-card:nth-child(2) { animation-delay: 35ms; }
+  .destination-card:nth-child(3) { animation-delay: 70ms; }
+  .destination-card:nth-child(4) { animation-delay: 105ms; }
+  @keyframes unfold-photo {
+    from { opacity: 0; transform: translateY(-0.35rem); }
+    to { opacity: 1; transform: translateY(0); }
+  }
 }
 
 @media (max-width: 600px) {
@@ -734,15 +779,10 @@ button.interest-print { cursor: zoom-in; }
   #fun-title { font-size: 1.65rem; }
   .interest-hiking, .interest-travel { align-self: start; }
   .interest-label { font-size: 1rem; }
-  .travel-panel {
-    position: static;
-    margin-top: 0.45rem;
-    padding: 0.55rem 0.2rem 0.2rem;
-    border: 0;
-    border-top: 1px dashed #dedbd1;
-    box-shadow: none;
+  .interest-board:has(.travel-disclosure[open]) {
+    grid-template-areas: "hiking travel" "places places" "title title" "animals food";
   }
-  .travel-panel ul { font-size: 0.85rem; }
+  .destination-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* Footer */
