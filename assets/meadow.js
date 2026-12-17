@@ -10,7 +10,10 @@
     windmill: [80, 0, 33, 36],
     flowers: [0, 36, 24, 25],
     cottage: [80, 72, 33, 32],
+    butterfly: [80, 36, 18, 15],
+    koi: [120, 72, 27, 15],
     lily: [0, 108, 28, 20],
+    reeds: [40, 108, 24, 26],
   };
   const clamp = (t) => Math.max(0, Math.min(1, t));
   const range = () => Math.max(1, document.documentElement.scrollHeight - innerHeight);
@@ -19,8 +22,7 @@
     lane,
     rightEdge,
     scale,
-    waterHeight,
-    plankWidth,
+    brookWidth,
     turtle,
     paths,
     start,
@@ -31,9 +33,10 @@
   function measure() {
     width = canvas.clientWidth;
     viewportHeight = canvas.clientHeight;
-    lane = parseFloat(getComputedStyle(document.body).paddingLeft);
-    if (!width || !viewportHeight || !lane) return;
-    lane *= width <= 720 ? 0.79 : 0.7;
+    // The bridge uses the full gutter. The rest of the trail stays near the edges.
+    brookWidth = parseFloat(getComputedStyle(document.body).paddingLeft);
+    if (!width || !viewportHeight || !brookWidth) return;
+    lane = brookWidth * (width <= 720 ? 0.79 : 0.7);
     rightEdge = width - lane;
     const ratio = Math.min(2, devicePixelRatio || 1);
     canvas.width = Math.round(width * ratio);
@@ -42,19 +45,17 @@
     ctx.imageSmoothingEnabled = false;
     ctx.lineJoin = ctx.lineCap = 'round';
     scale = Math.min(1.13, lane / 190, viewportHeight / 535);
-    waterHeight = Math.min(lane * 0.78, viewportHeight * 0.174) * 0.88;
-    plankWidth = Math.min(lane * 0.38, 70 * scale) * 0.9;
     turtle = Math.min(48, Math.max(24, 74 * scale), lane * 0.6);
     height = viewportHeight + range();
     total = 0;
     steps = [];
     // Mix vertical progress with arc length so the turtle slows into horizontal turns.
     // Each leg uses absolute coordinates in a 200 by 1000 margin.
-    function leg(d, x) {
+    function leg(d, x, span = lane) {
       const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
       let index = 0;
       const data = d.replace(/[0-9.]+/g, (n) =>
-        String(index++ % 2 ? (n * height) / 1000 : x + (n * lane) / 200),
+        String(index++ % 2 ? (n * height) / 1000 : x + (n * span) / 200),
       );
       path.setAttribute('d', data);
       const length = path.getTotalLength();
@@ -71,8 +72,9 @@
     paths = [
       leg('M105 0 C108 68 177 72 135 122 S32 160 55 226 Q82 311 200 311', rightEdge),
       leg(
-        'M0 311 C95 311 173 340 139 391 C122 418 102 433 102 470 L102 530 C102 607 177 665 132 729 Q100 779 0 779',
+        'M0 311 C67 311 129 340 96 391 C80 416 25 427 46 440 C58 453 102 446 102 459 L102 541 C102 607 124 665 92 729 Q70 779 0 779',
         0,
+        brookWidth,
       ),
       leg('M200 779 C62 779 17 824 70 858 S172 897 108 929 Q34 965 74 970', rightEdge),
     ];
@@ -81,7 +83,7 @@
   }
   function stamp(key, x, y, size = 1, mirror = false, width = 0) {
     const [sx, sy, sw, sh] = sprites[key];
-    const w = Math.round(width || sw * 2 * scale * size),
+    const w = Math.round(width || sw * 2 * size),
       h = Math.round((w * sh) / sw);
     ctx.save();
     ctx.translate(Math.round(x), Math.round(y));
@@ -89,12 +91,14 @@
     ctx.drawImage(sheet, sx, sy, sw, sh, -Math.round(w / 2), -Math.round(h / 2), w, h);
     ctx.restore();
   }
-  function brook() {
+  function brook(t, traveled) {
+    const scale = Math.min(1.13, brookWidth / 190, viewportHeight / 535);
+    const waterHeight = Math.min(brookWidth * 0.78, viewportHeight * 0.174, height * 0.082);
     const y = height / 2,
-      x = lane * 0.51;
+      x = brookWidth * 0.51;
     ctx.save();
     ctx.translate(0, y);
-    ctx.scale(lane / 200, waterHeight / 112);
+    ctx.scale(brookWidth / 200, waterHeight / 112);
     // The brook widens into a pool on the far side of the bridge.
     const bank = new Path2D(
       'M-10 -48 C40 -48 51 -21 95 -31 S158 -54 184 -23 C205 11 175 49 136 39 C96 28 64 44 26 28 Q9 20 -10 20 Z',
@@ -115,10 +119,13 @@
       ),
     );
     ctx.restore();
-    stamp('lily', lane * 0.796, y + waterHeight * 0.082, 0.95);
-    const w = plankWidth,
+    stamp('koi', brookWidth * (0.135 + 0.077 * t), y - waterHeight * 0.065, 0.79 * scale);
+    stamp('lily', brookWidth * 0.796, y + waterHeight * 0.082, 0.95 * scale);
+    stamp('reeds', brookWidth * 0.26, y - waterHeight * 0.41, 0.9 * scale);
+    stamp('butterfly', brookWidth * 0.76, y - waterHeight * 0.66, 0.89 * scale);
+    const w = Math.min(brookWidth * 0.38, 70 * scale),
       top = y - waterHeight / 2;
-    const count = 7;
+    const count = Math.min(11, Math.max(6, Math.round(waterHeight / (12 * scale))));
     const step = waterHeight / count;
     function rect(a, b, c, d, color) {
       ctx.fillStyle = color;
@@ -139,6 +146,17 @@
       rect(a + 2 * scale, b + 1.4 * scale, w - 4 * scale, 2 * scale, '#fae1aa');
       for (const p of [0.09, 0.86]) rect(a + p * w, b + step * 0.44, 3 * scale, 3 * scale, '#896e47');
     }
+
+    // Continue the scroll progress across the planks at the bridge's scale.
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x - w / 2, top, w, waterHeight);
+    ctx.clip();
+    ctx.strokeStyle = '#9d9362';
+    ctx.lineWidth = 5.4 * scale;
+    ctx.setLineDash([14 * scale, 14 * scale]);
+    ctx.stroke(traveled);
+    ctx.restore();
   }
   function draw() {
     const t = reduced.matches ? 1 : clamp(scrollY / range());
@@ -166,15 +184,12 @@
       trace(part, '#f2ecde', 21);
       trace(part, '#fcf9f2', 18);
     }
-    ctx.save();
-    ctx.globalAlpha = 0.65;
-    brook();
-    ctx.restore();
     ctx.setLineDash([11 * strokeScale, 15 * strokeScale]);
     trace(traveled, '#b8b491', 3.8);
     ctx.setLineDash([]);
+    brook(t, traveled);
     function mark(key, right, x, y, size = 1) {
-      stamp(key, (right ? rightEdge : 0) + (x * lane) / 200, (y * height) / 1000, size);
+      stamp(key, (right ? rightEdge : 0) + (x * lane) / 200, (y * height) / 1000, size * scale);
     }
     ctx.save();
     ctx.globalAlpha = 0.76;
@@ -185,7 +200,7 @@
     // Face the next bend regardless of which way the reader scrolls.
     const facingLeft =
       (tip.y > 0.105 * height && tip.y < 0.196 * height) ||
-      (tip.y > 0.366 * height && tip.y < 0.5 * height) ||
+      (tip.y > 0.366 * height && tip.y < 0.434 * height) ||
       (tip.y > 0.664 * height && tip.y < 0.834 * height) ||
       (tip.y > 0.903 * height && tip.y < 0.963 * height);
     const y = tip.y - turtle * 0.136;
