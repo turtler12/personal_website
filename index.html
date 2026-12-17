@@ -197,40 +197,10 @@
           <img src="for_fun_pictures/hiking_small.png" alt="Hikers on a mountain trail beneath rocky peaks" loading="lazy">
           <span class="interest-label">Hiking</span>
         </button>
-        <details class="travel-disclosure">
-          <summary class="interest-print interest-travel">
-            <img src="for_fun_pictures/camel_small.jpg" alt="Riding a camel at night" loading="lazy">
-            <span class="interest-label">Traveling</span>
-          </summary>
-          <div class="travel-panel">
-            <div class="destination-gallery">
-              <section class="destination-card" aria-labelledby="travel-italy">
-                <!-- Rosendahl, public domain: https://commons.wikimedia.org/wiki/File:Italian_countryside_landscape.jpg -->
-                <img src="for_fun_pictures/travel/italy.webp" alt="Italian countryside framed by cypress trees" width="520" height="390" loading="lazy">
-                <h3 id="travel-italy">Italy</h3>
-              </section>
-              <section class="destination-card" aria-labelledby="travel-paris">
-                <!-- Tangopaso, public domain: https://commons.wikimedia.org/wiki/File:Grande_Roue_de_Paris_-_Palais_Bourbon_et_tour_Eiffel.jpg -->
-                <img src="for_fun_pictures/travel/paris.webp" alt="Paris rooftops and the Seine with the Eiffel Tower in the distance" width="520" height="390" loading="lazy">
-                <h3 id="travel-paris">Paris</h3>
-              </section>
-              <section class="destination-card" aria-labelledby="travel-india">
-                <!-- Simon Steinberger, CC0: https://commons.wikimedia.org/wiki/File:Taj-Mahal_CC0.jpg -->
-                <img src="for_fun_pictures/travel/india.webp" alt="The Taj Mahal reflected in its garden pool" width="520" height="390" loading="lazy">
-                <h3 id="travel-india">India</h3>
-              </section>
-              <section class="destination-card" aria-labelledby="travel-galapagos">
-                <!-- U.S. Fish and Wildlife Service, public domain: https://commons.wikimedia.org/wiki/File:Galapagos_islands.jpg -->
-                <img src="for_fun_pictures/travel/galapagos.webp" alt="A Galapagos bay beneath clouds in the evening light" width="520" height="341" loading="lazy">
-                <h3 id="travel-galapagos">Galapagos Island <em>(one day)</em></h3>
-              </section>
-            </div>
-            <div class="travel-panel-footer">
-              <ul aria-label="Other travel destinations"><li>Bahrain</li><li>Germany</li></ul>
-              <button type="button" data-lightbox aria-haspopup="dialog">View travel photo</button>
-            </div>
-          </div>
-        </details>
+        <button class="interest-print interest-travel" type="button" data-lightbox aria-haspopup="dialog" aria-label="Enlarge travel photo">
+          <img src="for_fun_pictures/camel_small.jpg" alt="Riding a camel at night" loading="lazy">
+          <span class="interest-label">Traveling</span>
+        </button>
         <button class="interest-print interest-animals" type="button" data-lightbox aria-haspopup="dialog" aria-label="Enlarge animal photo">
           <img src="for_fun_pictures/animals_small.jpg" alt="Petting a saddled animal at night" loading="lazy">
           <span class="interest-label">Animals</span>
@@ -383,58 +353,14 @@
     sections.forEach(s => navObserver.observe(s));
 
     const lightbox = document.getElementById('lightbox');
-    // The native disclosure also opens on mouse hover; click to keep it open.
-    const travel = document.querySelector('.travel-disclosure');
-    const travelSummary = travel.querySelector('summary');
-    const interestBoard = travel.closest('.interest-board');
-    let travelPreview = false;
-    let leaveBoardTimer;
-    function closeTravel() {
-      clearTimeout(leaveBoardTimer);
-      travel.open = false;
-      travelPreview = false;
-    }
-    function closeTravelPreview() {
-      if (travelPreview && !lightbox.open && !travel.contains(document.activeElement)) closeTravel();
-    }
-    travel.addEventListener('pointerenter', event => {
-      if (event.pointerType === 'mouse' && !travel.open) {
-        travel.open = true;
-        travelPreview = true;
-      }
-    });
-    interestBoard.addEventListener('pointerenter', () => clearTimeout(leaveBoardTimer));
-    interestBoard.addEventListener('pointerleave', () => {
-      leaveBoardTimer = setTimeout(closeTravelPreview, 250);
-    });
-    travelSummary.addEventListener('click', event => {
-      if (travelPreview) {
-        event.preventDefault();
-        travelPreview = false;
-      }
-    });
-    document.addEventListener('pointerdown', event => {
-      if (!travel.contains(event.target) && !lightbox.open) closeTravel();
-    });
-    travel.addEventListener('focusout', event => {
-      if (!travel.contains(event.relatedTarget) && !lightbox.open) closeTravel();
-    });
-    document.addEventListener('keydown', event => {
-      if (event.key === 'Escape' && travel.open && !lightbox.open) {
-        if (travel.contains(document.activeElement)) travelSummary.focus();
-        closeTravel();
-      }
-    });
-
     const enlargedPhoto = lightbox.querySelector('img');
     const photoCaption = document.getElementById('lightbox-label');
     document.querySelectorAll('[data-lightbox]').forEach(button => {
       button.addEventListener('click', () => {
-        const print = button.closest('.interest-print') || travelSummary;
-        const photo = print.querySelector('img');
+        const photo = button.querySelector('img');
         enlargedPhoto.src = photo.currentSrc || photo.src;
         enlargedPhoto.alt = photo.alt;
-        photoCaption.textContent = print.querySelector('.interest-label').textContent;
+        photoCaption.textContent = button.querySelector('.interest-label').textContent;
         lightbox.showModal();
       });
     });

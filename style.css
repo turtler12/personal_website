@@ -606,22 +606,9 @@ main {
 
 #fun-title {
   grid-area: title;
-  display: block;
   margin: 0;
   color: #185733;
-  font-size: 1.9rem;
-  font-style: italic;
   white-space: nowrap;
-  transform: rotate(-4deg);
-}
-#fun-title::after {
-  content: "";
-  display: block;
-  width: 70%;
-  height: 0.3rem;
-  margin: 0.1rem auto 0;
-  border-bottom: 2px solid #a2bba2;
-  border-radius: 50%;
 }
 
 .interest-print {
@@ -674,99 +661,7 @@ main {
 }
 
 button.interest-print { cursor: zoom-in; }
-.travel-disclosure { display: contents; }
-.travel-disclosure::details-content { display: contents; }
-.travel-disclosure:not([open]) .travel-panel { display: none; }
-.interest-board:has(.travel-disclosure[open]) {
-  grid-template-areas: "hiking title travel" "places places places" "animals animals animals";
-}
-.interest-travel { display: block; list-style: none; cursor: pointer; }
-.interest-travel::-webkit-details-marker { display: none; }
-.interest-travel .interest-label { display: flex; align-items: center; justify-content: space-between; }
-.interest-travel .interest-label::after {
-  content: "";
-  width: 0.45rem;
-  height: 0.45rem;
-  margin-right: 0.2rem;
-  border: solid currentColor;
-  border-width: 0 1.5px 1.5px 0;
-  transform: rotate(45deg);
-}
-.travel-disclosure[open] .interest-label::after { transform: rotate(225deg); }
 .interest-board :focus-visible { outline: 2px solid #216642; outline-offset: 3px; }
-
-.travel-panel {
-  grid-area: places;
-  width: 100%;
-  padding: 0.9rem 0.2rem 0.65rem;
-  border-block: 1px dashed #b9c7b7;
-  color: #234f35;
-}
-.destination-gallery {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  align-items: start;
-  gap: 0.7rem;
-}
-.destination-card {
-  padding: 0.3rem;
-  border: 1px solid #dedbd1;
-  background: #fffefa;
-  box-shadow: 0 2px 4px #302b2010;
-}
-.destination-card img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 3 / 2;
-  object-fit: cover;
-}
-.destination-card h3 {
-  padding: 0.4rem 0.2rem 0.1rem;
-  font-size: 0.97rem;
-  font-weight: 500;
-  line-height: 1.25;
-}
-.destination-card em {
-  display: block;
-  color: #556554;
-  font-size: 0.78rem;
-  font-weight: 400;
-}
-.travel-panel-footer, .travel-panel-footer ul {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-}
-.travel-panel-footer {
-  justify-content: space-between;
-  margin-top: 0.65rem;
-  font-size: 0.85rem;
-}
-.travel-panel-footer ul {
-  list-style: none;
-}
-.travel-panel-footer li + li { border-left: 1px solid #bac7b9; padding-left: 0.45rem; }
-.travel-panel button {
-  background: transparent;
-  border: none;
-  color: inherit;
-  font-size: 0.8rem;
-  text-decoration: underline dotted;
-  text-underline-offset: 3px;
-  cursor: zoom-in;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .destination-card { animation: unfold-photo 180ms ease-out both; }
-  .destination-card:nth-child(2) { animation-delay: 35ms; }
-  .destination-card:nth-child(3) { animation-delay: 70ms; }
-  .destination-card:nth-child(4) { animation-delay: 105ms; }
-  @keyframes unfold-photo {
-    from { opacity: 0; transform: translateY(-0.35rem); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-}
 
 @media (max-width: 600px) {
   .interest-board {
@@ -775,14 +670,9 @@ button.interest-print { cursor: zoom-in; }
     gap: 1rem 1.2rem;
     padding-inline: 0.35rem;
   }
-  #fun-title { font-size: 1.65rem; }
   .interest-hiking, .interest-travel { align-self: start; }
   .interest-animals { width: min(13rem, calc((100% - 1.2rem) / 2)); }
   .interest-label { font-size: 1rem; }
-  .interest-board:has(.travel-disclosure[open]) {
-    grid-template-areas: "hiking travel" "places places" "title title" "animals animals";
-  }
-  .destination-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* Footer */
