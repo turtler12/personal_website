@@ -2586,7 +2586,7 @@ nav, main, footer {
 }
 .home-page .timeline-rail {
   position: relative;
-  height: 2px;
+  height: 1px;
   background: #a5c4ad;
 }
 .home-page .timeline-mark {
@@ -2594,7 +2594,7 @@ nav, main, footer {
   top: 50%;
   left: var(--start);
   width: var(--length);
-  height: 12px;
+  height: 5px;
   transform: translateY(-50%);
 }
 .home-page .timeline-mark[data-end]::before,
@@ -2602,8 +2602,8 @@ nav, main, footer {
   content: "";
   position: absolute;
   top: -2px;
-  width: 2px;
-  height: 16px;
+  width: 1px;
+  height: 9px;
   background: currentColor;
 }
 .home-page .timeline-mark[data-end]::before { left: 0; }
@@ -2622,9 +2622,9 @@ nav, main, footer {
 .home-page .timeline-rail .timeline-present {
   z-index: 3;
   top: 50%;
-  width: 12px;
-  height: 12px;
-  border: 2px solid #185733;
+  width: 7px;
+  height: 7px;
+  border: 1px solid #185733;
   background: #fff;
   transform: translate(-50%, -50%);
 }
