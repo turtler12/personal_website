@@ -90,14 +90,14 @@
           <span class="timeline-mark timeline-present" style="--start: 100%;"></span>
         </div>
         <svg class="timeline-connectors" viewBox="0 0 1000 56" preserveAspectRatio="none" focusable="false">
-          <line class="timeline-camp" x1="0.00" y1="0" x2="0" y2="56"/>
-          <line class="timeline-project" x1="145.46" y1="0" x2="142.857" y2="56"/>
-          <line class="timeline-mit" x1="268.91" y1="0" x2="285.714" y2="56"/>
-          <line class="timeline-misti" x1="465.01" y1="0" x2="428.571" y2="56"/>
-          <line class="timeline-lincoln" x1="688.69" y1="0" x2="571.429" y2="56"/>
-          <line class="timeline-muon" x1="716.58" y1="0" x2="714.286" y2="56"/>
-          <line class="timeline-yc" x1="895.82" y1="16" x2="857.143" y2="56"/>
-          <line class="timeline-present" x1="1000" y1="0" x2="1000" y2="56"/>
+          <line class="timeline-camp" x1="0.00" y1="0" x2="-44.218" y2="56"/>
+          <line class="timeline-project" x1="145.46" y1="0" x2="91.837" y2="56"/>
+          <line class="timeline-mit" x1="268.91" y1="0" x2="227.891" y2="56"/>
+          <line class="timeline-misti" x1="465.01" y1="0" x2="363.946" y2="56"/>
+          <line class="timeline-lincoln" x1="688.69" y1="0" x2="500" y2="56"/>
+          <line class="timeline-muon" x1="716.58" y1="0" x2="636.054" y2="56"/>
+          <line class="timeline-yc" x1="895.82" y1="16" x2="772.109" y2="56"/>
+          <line class="timeline-present" x1="1000" y1="0" x2="908.163" y2="56"/>
         </svg>
       </div>
       <ol class="timeline">
@@ -190,21 +190,39 @@
       <span class="divider-line"></span>
       <span class="divider-dots"></span>
     </div>
-    <section class="section fun-section reveal" id="fun">
-      <h2>For fun</h2>
-      <div class="fun-grid">
-        <div class="fun-item fun-item-image-only" data-lightbox>
-          <img src="for_fun_pictures/animals_small.jpg" alt="Petting animals" class="fun-image-full">
-          <span class="fun-label">Petting animals</span>
-        </div>
-        <div class="fun-item fun-item-image-only" data-lightbox>
-          <img src="for_fun_pictures/camel_small.jpg" alt="Riding a camel" class="fun-image-full">
-          <span class="fun-label">Traveling</span>
-        </div>
-        <div class="fun-item fun-item-image-only" data-lightbox>
-          <img src="for_fun_pictures/hiking_small.png" alt="Hiking" class="fun-image-full">
-          <span class="fun-label">Hiking</span>
-        </div>
+    <section class="section fun-section reveal" id="fun" aria-labelledby="fun-title">
+      <div class="interest-board">
+        <h2 id="fun-title">For fun</h2>
+        <button class="interest-print interest-hiking" type="button" data-lightbox aria-haspopup="dialog" aria-label="Enlarge hiking photo">
+          <img src="for_fun_pictures/hiking_small.png" alt="Hikers on a mountain trail beneath rocky peaks" loading="lazy">
+          <span class="interest-label">Hiking</span>
+        </button>
+        <details class="interest-print interest-travel">
+          <summary>
+            <img src="for_fun_pictures/camel_small.jpg" alt="Riding a camel at night" loading="lazy">
+            <span class="interest-label">Traveling</span>
+          </summary>
+          <div class="travel-panel">
+            <ul aria-label="Travel destinations">
+              <li>Italy</li>
+              <li>Bahrain</li>
+              <li>Paris</li>
+              <li>Germany</li>
+              <li>India</li>
+              <li>Galapagos Island <em>(one day)</em></li>
+            </ul>
+            <button type="button" data-lightbox aria-haspopup="dialog">View travel photo</button>
+          </div>
+        </details>
+        <button class="interest-print interest-animals" type="button" data-lightbox aria-haspopup="dialog" aria-label="Enlarge animal photo">
+          <img src="for_fun_pictures/animals_small.jpg" alt="Petting a saddled animal at night" loading="lazy">
+          <span class="interest-label">Animals</span>
+        </button>
+        <button class="interest-print interest-food" type="button" data-lightbox aria-haspopup="dialog" aria-label="Enlarge food photo">
+          <!-- Annie Spratt, CC0: https://commons.wikimedia.org/wiki/File:Colorful_Cake_(Unsplash).jpg -->
+          <img src="for_fun_pictures/food.webp" alt="A layer cake with star sprinkles on a blue cake stand" loading="lazy">
+          <span class="interest-label">Food</span>
+        </button>
       </div>
     </section>
   </main>
@@ -242,10 +260,11 @@
   </footer>
 
   <!-- Lightbox -->
-  <div class="lightbox" id="lightbox">
-    <img src="" alt="">
-    <span class="lightbox-label"></span>
-  </div>
+  <dialog class="lightbox" id="lightbox" aria-labelledby="lightbox-label">
+    <button class="lightbox-close" type="button" aria-label="Close photo" autofocus>×</button>
+    <img alt="">
+    <span class="lightbox-label" id="lightbox-label"></span>
+  </dialog>
 
   <!-- Toast -->
   <div class="toast" id="toast">Copied!</div>
@@ -351,30 +370,56 @@
     }, { threshold: 0.3, rootMargin: '-80px 0px -40% 0px' });
     sections.forEach(s => navObserver.observe(s));
 
-    // === 5. Fun Section Image Lightbox ===
     const lightbox = document.getElementById('lightbox');
-    const lightboxImg = lightbox.querySelector('img');
-    const lightboxLabel = lightbox.querySelector('.lightbox-label');
+    // The native disclosure also opens on mouse hover; click to keep it open.
+    const travel = document.querySelector('.interest-travel');
+    const travelSummary = travel.querySelector('summary');
+    let travelPreview = false;
+    function closeTravel() {
+      travel.open = false;
+      travelPreview = false;
+    }
+    travel.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'mouse' && !travel.open) {
+        travel.open = true;
+        travelPreview = true;
+      }
+    });
+    travel.addEventListener('pointerleave', () => {
+      if (travelPreview && !travel.contains(document.activeElement)) closeTravel();
+    });
+    travelSummary.addEventListener('click', event => {
+      if (travelPreview) {
+        event.preventDefault();
+        travelPreview = false;
+      }
+    });
+    document.addEventListener('pointerdown', event => {
+      if (!travel.contains(event.target) && !lightbox.open) closeTravel();
+    });
+    travel.addEventListener('focusout', event => {
+      if (!travel.contains(event.relatedTarget) && !lightbox.open) closeTravel();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && travel.open && !lightbox.open) {
+        if (travel.contains(document.activeElement)) travelSummary.focus();
+        closeTravel();
+      }
+    });
 
-    document.querySelectorAll('.fun-item[data-lightbox]').forEach(item => {
-      item.style.cursor = 'pointer';
-      item.addEventListener('click', () => {
-        const img = item.querySelector('img');
-        const label = item.querySelector('.fun-label');
-        lightboxImg.src = img.src;
-        lightboxImg.alt = img.alt;
-        lightboxLabel.textContent = label ? label.textContent : '';
-        requestAnimationFrame(() => lightbox.classList.add('lightbox-open'));
+    const enlargedPhoto = lightbox.querySelector('img');
+    const photoCaption = document.getElementById('lightbox-label');
+    document.querySelectorAll('[data-lightbox]').forEach(button => {
+      button.addEventListener('click', () => {
+        const print = button.closest('.interest-print');
+        const photo = print.querySelector('img');
+        enlargedPhoto.src = photo.currentSrc || photo.src;
+        enlargedPhoto.alt = photo.alt;
+        photoCaption.textContent = print.querySelector('.interest-label').textContent;
+        lightbox.showModal();
       });
     });
-
-    function closeLightbox() {
-      lightbox.classList.remove('lightbox-open');
-    }
-    lightbox.addEventListener('click', closeLightbox);
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeLightbox();
-    });
+    lightbox.addEventListener('click', () => lightbox.close());
 
     // === 11. Scroll Progress Petal ===
     (function () {
@@ -406,29 +451,6 @@
           symIdx = newIdx;
           symbol.textContent = SYMBOLS[symIdx];
         }
-      });
-    })();
-
-    // === 9. Fun Section 3D Image Tilt ===
-    (function () {
-      const MAX_TILT = 12; // degrees
-      document.querySelectorAll('.fun-item').forEach(item => {
-        item.addEventListener('mousemove', (e) => {
-          const rect = item.getBoundingClientRect();
-          const cx = rect.left + rect.width / 2;
-          const cy = rect.top + rect.height / 2;
-          const dx = (e.clientX - cx) / (rect.width / 2);
-          const dy = (e.clientY - cy) / (rect.height / 2);
-          item.style.transform = `perspective(600px) rotateX(${-dy * MAX_TILT}deg) rotateY(${dx * MAX_TILT}deg) scale(1.03)`;
-        });
-        item.addEventListener('mouseleave', () => {
-          item.style.transform = '';
-          item.style.transition = 'transform 0.5s ease';
-          setTimeout(() => item.style.transition = '', 500);
-        });
-        item.addEventListener('mouseenter', () => {
-          item.style.transition = 'transform 0.1s ease';
-        });
       });
     })();
 
