@@ -2227,8 +2227,6 @@ nav, main, footer {
   border-radius: 4px;
   overflow: visible;
   background: transparent;
-  cursor: pointer;
-  perspective: 900px;
 }
 .home-page .hero-photo::after {
   content: "";
@@ -2242,63 +2240,9 @@ nav, main, footer {
     repeating-linear-gradient(to bottom, #185733 0 14px, transparent 14px 20px) right / 2px 100% no-repeat;
   pointer-events: none;
 }
-.home-page .photo-flip-hint {
-  position: absolute;
-  z-index: 2;
-  right: 0;
-  bottom: 0;
-  width: 65px;
-  height: 65px;
-  pointer-events: none;
-}
-.home-page .photo-flip-hint svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  transform-origin: bottom right;
-  animation: photo-corner-pulse 3s ease-in-out infinite;
-}
-@keyframes photo-corner-pulse {
-  0%, 70%, 100% { transform: scale(1); }
-  85% { transform: scale(1.04); }
-}
-.home-page .photo-flip-inner {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 100%;
-  transform-style: preserve-3d;
-  transition: transform 0.6s ease;
-}
-.home-page .photo-flip[aria-pressed="true"] .photo-flip-inner {
-  transform: rotateY(180deg);
-}
 .home-page .portrait {
-  position: absolute;
-  inset: 0;
   border-radius: 4px;
   object-position: 50% 45%;
-  -webkit-backface-visibility: hidden;
-  backface-visibility: hidden;
-}
-.home-page .photo-front {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  border-radius: 4px;
-  -webkit-backface-visibility: hidden;
-  backface-visibility: hidden;
-}
-.home-page .photo-back {
-  object-position: center;
-  transform: rotateY(180deg);
-}
-@media (hover: hover) {
-  .home-page .photo-flip:hover .photo-flip-inner { transform: rotateY(180deg); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .home-page .photo-flip-inner { transition: none; }
-  .home-page .photo-flip-hint svg { animation: none; }
 }
 .home-page .hero-text { flex: 0 1 390px; min-width: 0; }
 .home-page .hero .intro {
@@ -2541,6 +2485,7 @@ nav, main, footer {
 }
 .home-page .timeline-rail .timeline-camp,
 .home-page .timeline-rail .timeline-mit,
+.home-page .timeline-rail .timeline-bahrain,
 .home-page .timeline-rail .timeline-present {
   z-index: 3;
   top: 50%;
@@ -2564,7 +2509,7 @@ nav, main, footer {
 }
 .home-page .timeline {
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-columns: repeat(9, minmax(0, 1fr));
   align-items: start;
   list-style: none;
   margin: 0;
@@ -2592,6 +2537,7 @@ nav, main, footer {
 .home-page .timeline .timeline-yc::before { background: #7aa787; }
 .home-page .timeline .timeline-camp::before,
 .home-page .timeline .timeline-mit::before,
+.home-page .timeline .timeline-bahrain::before,
 .home-page .timeline .timeline-present::before {
   border: 1.5px solid #185733;
   border-radius: 50%;
@@ -2624,14 +2570,14 @@ nav, main, footer {
   overflow-wrap: anywhere;
 }
 .home-page .timeline-entry a:hover { text-decoration-style: solid; }
-@media (min-width: 1151px) {
+@media (min-width: 1260px) {
   .home-page .timeline .timeline-present { margin-right: -1rem; padding-right: 0; }
 }
 @media (min-width: 961px) and (max-width: 1350px) {
   .home-page .timeline-year:first-child { transform: translateX(-28%); }
 }
-@media (max-width: 1150px) {
-  .home-page .timeline { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 1rem; }
+@media (max-width: 1259px) {
+  .home-page .timeline { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 1rem; }
   .home-page .timeline-connectors { display: none; }
   .home-page .timeline-ruler { width: 100%; margin: 0 0 1.5rem; }
 }

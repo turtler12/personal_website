@@ -7,7 +7,7 @@
   <meta name="description" content="CS × Physics at MIT. Research, tools, and occasional thoughts.">
   <link rel="preload" href="assets/fonts/livvic-400-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/fonts/livvic.css">
-  <link rel="stylesheet" href="style.css?v=quiet-meadow">
+  <link rel="stylesheet" href="style.css?v=bahrain">
 </head>
 <body class="home-page">
 
@@ -34,28 +34,9 @@
           <p class="intro">Hello! I am a Master's student at MIT, studying CS and physics. My research is advised by <a href="https://morrisyau.com/">Morris Yau</a> and <a href="https://www.mit.edu/~jda/">Jacob Andreas</a> and I'm interested in the intersection of NLP and Alignment. After spending the past year building <a href="https://onetriangle.ai">onetriangle.ai</a>, I’m returning to MIT to continue my research on KV caches and finish my master’s degree.</p>
           <p class="intro">Outside of work, I enjoy scootering through SF's hills, forcing myself to go to gym classes, and baking questionable cakes.</p>
         </div>
-        <button class="hero-photo photo-flip" type="button" aria-label="Flip between portrait and turtle photo" aria-pressed="false">
-          <span class="photo-flip-inner">
-            <span class="photo-front">
-              <img src="for_fun_pictures/professional_picture_medha_small.jpg" alt="" class="portrait">
-              <span class="photo-flip-hint" aria-hidden="true">
-                <svg viewBox="0 0 90 90" focusable="false">
-                  <defs>
-                    <linearGradient id="page-fold" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0" stop-color="#4c8261"/>
-                      <stop offset="0.55" stop-color="#2e6c47"/>
-                      <stop offset="1" stop-color="#185733"/>
-                    </linearGradient>
-                  </defs>
-                  <path d="M6 90C35 84 59 64 89 44L90 90Z" fill="#c6dbce"/>
-                  <path d="M6 90C32 81 45 58 55 25L89 44C59 64 35 84 6 90Z" fill="url(#page-fold)"/>
-                  <path d="M6 90C35 84 59 64 89 44" fill="none" stroke="#2e6c47" stroke-width="1" opacity=".7"/>
-                </svg>
-              </span>
-            </span>
-            <img src="assets/turtle.webp" alt="" class="portrait photo-back">
-          </span>
-        </button>
+        <div class="hero-photo">
+          <img src="for_fun_pictures/professional_picture_medha_small.jpg" alt="Medha Venkatapathy" class="portrait">
+        </div>
       </div>
     </section>
 
@@ -86,18 +67,20 @@
           <span class="timeline-mark timeline-misti" data-end="2024-09-01" data-start="2024-06-01" style="--start: 43.682%; --length: 5.638%;"></span>
           <span class="timeline-mark timeline-lincoln" data-end="2025-09-01" data-start="2025-06-01" style="--start: 66.050%; --length: 5.638%;"></span>
           <span class="timeline-mark timeline-muon" data-end="2026-05-01" data-start="2025-01-01" style="--start: 56.797%; --length: 29.721%;"></span>
+          <span class="timeline-mark timeline-bahrain" data-start="2026-01-01" style="--start: 79.164%;"></span>
           <span class="timeline-mark timeline-yc" data-end="2026-12-31" data-start="2026-01-01" style="--start: 79.164%; --length: 20.836%;"></span>
           <span class="timeline-mark timeline-present" style="--start: 100%;"></span>
         </div>
         <svg class="timeline-connectors" viewBox="0 0 1000 56" preserveAspectRatio="none" focusable="false">
           <line class="timeline-camp" x1="0.00" y1="0" x2="-44.218" y2="56"/>
-          <line class="timeline-project" x1="145.46" y1="0" x2="91.837" y2="56"/>
-          <line class="timeline-mit" x1="268.91" y1="0" x2="227.891" y2="56"/>
-          <line class="timeline-misti" x1="465.01" y1="0" x2="363.946" y2="56"/>
-          <line class="timeline-lincoln" x1="688.69" y1="0" x2="500" y2="56"/>
-          <line class="timeline-muon" x1="716.58" y1="0" x2="636.054" y2="56"/>
-          <line class="timeline-yc" x1="895.82" y1="16" x2="772.109" y2="56"/>
-          <line class="timeline-present" x1="1000" y1="0" x2="908.163" y2="56"/>
+          <line class="timeline-project" x1="145.46" y1="0" x2="76.720" y2="56"/>
+          <line class="timeline-mit" x1="268.91" y1="0" x2="197.657" y2="56"/>
+          <line class="timeline-misti" x1="465.01" y1="0" x2="318.594" y2="56"/>
+          <line class="timeline-lincoln" x1="688.69" y1="0" x2="439.531" y2="56"/>
+          <line class="timeline-muon" x1="716.58" y1="0" x2="560.469" y2="56"/>
+          <line class="timeline-bahrain" x1="791.64" y1="0" x2="681.406" y2="56"/>
+          <line class="timeline-yc" x1="895.82" y1="16" x2="802.343" y2="56"/>
+          <line class="timeline-present" x1="1000" y1="0" x2="923.280" y2="56"/>
         </svg>
       </div>
       <ol class="timeline">
@@ -140,6 +123,12 @@
             <span class="timeline-date">2025 – May 2026</span>
             <h3>Conducted muon optimizer research</h3>
             <p>thank you <a href="https://www.mit.edu/~jda/">Jacob Andreas</a> and <a href="https://morrisyau.com/">Morris Yao</a></p>
+          </div>
+        </li>
+        <li class="timeline-bahrain">
+          <div class="timeline-entry">
+            <span class="timeline-date">Jan 2026</span>
+            <h3>Taught CV @ Bahrain</h3>
           </div>
         </li>
         <li class="timeline-yc">
@@ -265,13 +254,6 @@
         alert("Incorrect. Hint: it's on this page!");
       }
     }
-
-
-    const photoFlip = document.querySelector('.photo-flip');
-    photoFlip.addEventListener('click', () => {
-      const showingTurtle = photoFlip.getAttribute('aria-pressed') === 'true';
-      photoFlip.setAttribute('aria-pressed', String(!showingTurtle));
-    });
 
     // Position timeline marks on the same calendar scale.
     (function () {
