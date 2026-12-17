@@ -2559,14 +2559,20 @@ nav, main, footer {
 
 /* Timeline */
 .home-page .timeline-section {
-  --timeline-width: min(72rem, calc(100vw - 4rem));
+  --timeline-width: min(62rem, calc(100vw - 4rem));
   width: var(--timeline-width);
   margin-left: calc((100% - var(--timeline-width)) / 2);
-  padding: 1.5rem 0 3.5rem;
+  padding: 1.125rem 5px 2.25rem;
 }
-.home-page .timeline-section h2 { justify-content: center; text-align: center; }
-.home-page .timeline-ruler { margin: 0 5px 0; }
-.home-page .timeline-scale { position: relative; height: 2rem; }
+.home-page .timeline-section h2 {
+  justify-content: center;
+  text-align: center;
+  font-size: 1.4rem;
+  margin-bottom: 1rem;
+}
+/* End the ruler at the start of the eighth caption column. */
+.home-page .timeline-ruler { width: 87.5%; }
+.home-page .timeline-scale { position: relative; height: 1.5rem; }
 .home-page .timeline-year,
 .home-page .timeline-now {
   position: absolute;
@@ -2613,7 +2619,7 @@ nav, main, footer {
 .home-page .timeline-rail .timeline-misti { color: #417f57; background: #b2d2b9; z-index: 2; }
 .home-page .timeline-rail .timeline-lincoln { color: #286b43; background: #91bd9d; z-index: 2; }
 .home-page .timeline-rail .timeline-yc {
-  top: calc(50% + 16px);
+  top: calc(50% + 12px);
   color: #185733;
   background: #7aa787;
 }
@@ -2631,7 +2637,7 @@ nav, main, footer {
 .home-page .timeline-connectors {
   display: block;
   width: 100%;
-  height: 56px;
+  height: 42px;
   overflow: visible;
 }
 .home-page .timeline-connectors line {
@@ -2645,22 +2651,22 @@ nav, main, footer {
   grid-template-columns: repeat(8, minmax(0, 1fr));
   align-items: start;
   list-style: none;
-  margin: 0 5px;
+  margin: 0;
   padding: 0;
 }
 .home-page .timeline li {
   position: relative;
   min-width: 0;
-  padding: 0 0.75rem;
+  padding: 0 0.55rem;
 }
 .home-page .timeline li::before {
   content: "";
   position: absolute;
-  top: 0.4rem;
+  top: 0.35rem;
   left: 0;
   transform: translateX(-50%);
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
   border-radius: 2px;
   background: #d3e6d6;
 }
@@ -2678,21 +2684,21 @@ nav, main, footer {
 .home-page .timeline-date {
   display: block;
   color: #185733;
-  font-size: 0.8rem;
+  font-size: max(12px, 0.75rem);
   font-weight: 500;
-  line-height: 1.5;
+  line-height: 1.4;
 }
 .home-page .timeline-entry h3 {
   color: var(--fg);
-  font-size: 0.95rem;
+  font-size: max(14px, 0.875rem);
   font-weight: 500;
-  line-height: 1.5;
+  line-height: 1.4;
 }
 .home-page .timeline-entry p {
   color: var(--muted);
-  font-size: 0.88rem;
-  line-height: 1.55;
-  margin-top: 0.25rem;
+  font-size: max(13px, 0.8125rem);
+  line-height: 1.45;
+  margin-top: 0.2rem;
 }
 .home-page .timeline-entry a {
   color: #185733;
@@ -2702,10 +2708,13 @@ nav, main, footer {
   overflow-wrap: anywhere;
 }
 .home-page .timeline-entry a:hover { text-decoration-style: solid; }
+@media (min-width: 960px) {
+  .home-page .timeline .timeline-present { margin-right: -1rem; padding-right: 0; }
+}
 @media (max-width: 959px) {
-  .home-page .timeline { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 1.5rem; }
+  .home-page .timeline { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 1rem; }
   .home-page .timeline-connectors { display: none; }
-  .home-page .timeline-ruler { margin-bottom: 1.8rem; }
+  .home-page .timeline-ruler { width: 100%; margin-bottom: 1.4rem; }
 }
 @media (max-width: 700px) {
   .home-page .timeline-section { width: 100%; margin-left: 0; }
