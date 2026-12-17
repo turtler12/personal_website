@@ -596,7 +596,7 @@ main {
 .interest-board {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  grid-template-areas: "hiking title travel" "animals title food";
+  grid-template-areas: "hiking title travel" "animals animals animals";
   place-items: center;
   gap: 1.25rem clamp(0.75rem, 3vw, 2rem);
   max-width: 40rem;
@@ -653,9 +653,8 @@ main {
 
 .interest-hiking { grid-area: hiking; --tilt: -4deg; }
 .interest-travel { grid-area: travel; --tilt: 4deg; margin-top: 1.2rem; }
-.interest-animals { grid-area: animals; --tilt: 3deg; justify-self: end; }
-.interest-food { grid-area: food; --tilt: -3deg; justify-self: start; }
-.interest-food::before, .interest-travel::before { transform: rotate(5deg); }
+.interest-animals { grid-area: animals; --tilt: 3deg; }
+.interest-travel::before { transform: rotate(5deg); }
 
 .interest-print img {
   display: block;
@@ -679,7 +678,7 @@ button.interest-print { cursor: zoom-in; }
 .travel-disclosure::details-content { display: contents; }
 .travel-disclosure:not([open]) .travel-panel { display: none; }
 .interest-board:has(.travel-disclosure[open]) {
-  grid-template-areas: "hiking title travel" "places places places" "animals . food";
+  grid-template-areas: "hiking title travel" "places places places" "animals animals animals";
 }
 .interest-travel { display: block; list-style: none; cursor: pointer; }
 .interest-travel::-webkit-details-marker { display: none; }
@@ -772,15 +771,16 @@ button.interest-print { cursor: zoom-in; }
 @media (max-width: 600px) {
   .interest-board {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-areas: "hiking travel" "title title" "animals food";
+    grid-template-areas: "hiking travel" "title title" "animals animals";
     gap: 1rem 1.2rem;
     padding-inline: 0.35rem;
   }
   #fun-title { font-size: 1.65rem; }
   .interest-hiking, .interest-travel { align-self: start; }
+  .interest-animals { width: min(13rem, calc((100% - 1.2rem) / 2)); }
   .interest-label { font-size: 1rem; }
   .interest-board:has(.travel-disclosure[open]) {
-    grid-template-areas: "hiking travel" "places places" "title title" "animals food";
+    grid-template-areas: "hiking travel" "places places" "title title" "animals animals";
   }
   .destination-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
