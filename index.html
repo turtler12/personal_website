@@ -251,6 +251,14 @@
   <!-- Toast -->
   <div class="toast" id="toast">Copied!</div>
 
+  <div class="scroll-road" aria-hidden="true">
+    <picture>
+      <source media="(min-width: 72rem)" srcset="assets/road-landscape.webp">
+      <img class="road-map" src="assets/road-compact.webp" alt="">
+    </picture>
+    <img class="road-turtle" src="assets/road-turtle.webp" width="84" height="96" alt="">
+  </div>
+
   <!-- Scroll Petal Progress -->
   <div class="scroll-petal" id="scroll-petal" aria-hidden="true">
     <svg viewBox="0 0 36 36">
@@ -366,8 +374,19 @@
     });
     lightbox.addEventListener('click', () => lightbox.close());
 
-    // === 11. Scroll Progress Petal ===
+    // Scroll progress along the road and around the flower.
     (function () {
+      const road = document.querySelector('.scroll-road');
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      // Centerline of both map illustrations, in the landscape's 150 × 440 coordinates.
+      const route = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      route.setAttribute('d', [
+        'M44 12 C43 49 115 38 114 82',
+        'C113 119 32 112 34 162 C35 197 117 186 117 232',
+        'C117 270 48 265 50 310 C52 351 105 339 100 378',
+        'C98 399 74 403 72 423'
+      ].join(' '));
+      const routeLength = route.getTotalLength();
       const petalWrap = document.getElementById('scroll-petal');
       const arc = document.getElementById('petal-arc');
       const symbol = document.getElementById('petal-symbol');
@@ -375,10 +394,22 @@
       const SYMBOLS = ['✿', '❀', '✾', '⁕', '✦'];
       let symIdx = 0;
 
-      window.addEventListener('scroll', () => {
+      let framePending = false;
+      function drawProgress() {
+        framePending = false;
         const scrolled = window.scrollY;
-        const total = document.documentElement.scrollHeight - window.innerHeight;
-        const pct = total > 0 ? scrolled / total : 0;
+        const total = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const pct = total > 0 ? Math.min(1, Math.max(0, scrolled / total)) : 1;
+        const fraction = reducedMotion.matches ? 1 : 0.12 + 0.88 * pct;
+        const distance = fraction * routeLength;
+        const tip = route.getPointAtLength(distance);
+        const previous = route.getPointAtLength(distance - 1);
+        const dx = (tip.x - previous.x) * road.clientWidth / 150;
+        const dy = (tip.y - previous.y) * road.clientHeight / 440;
+        road.style.setProperty('--road-edge', (fraction === 1 ? 103 : tip.y / 440 * 100 + 0.8) + '%');
+        road.style.setProperty('--turtle-x', tip.x / 150 * 100 + '%');
+        road.style.setProperty('--turtle-y', tip.y / 440 * 100 + '%');
+        road.style.setProperty('--turtle-angle', Math.atan2(-dx, dy) + 'rad');
 
         // Show after scrolling a little
         petalWrap.classList.toggle('visible', scrolled > 80);
@@ -396,7 +427,19 @@
           symIdx = newIdx;
           symbol.textContent = SYMBOLS[symIdx];
         }
-      });
+      }
+
+      function scheduleDraw() {
+        if (framePending) return;
+        framePending = true;
+        requestAnimationFrame(drawProgress);
+      }
+      window.addEventListener('scroll', scheduleDraw, { passive: true });
+      window.addEventListener('resize', scheduleDraw);
+      window.addEventListener('pageshow', scheduleDraw);
+      reducedMotion.addEventListener('change', scheduleDraw);
+      new ResizeObserver(scheduleDraw).observe(document.body);
+      drawProgress();
     })();
 
   </script>
