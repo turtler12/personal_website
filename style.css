@@ -2611,9 +2611,14 @@ nav, main, footer {
 .home-page .timeline-rail .timeline-project { color: #5a8967; background: #d3e6d6; z-index: 2; }
 .home-page .timeline-rail .timeline-misti { color: #417f57; background: #b2d2b9; z-index: 2; }
 .home-page .timeline-rail .timeline-lincoln { color: #286b43; background: #91bd9d; z-index: 2; }
+.home-page .timeline-rail .timeline-yc {
+  top: calc(50% + 16px);
+  color: #185733;
+  background: #7aa787;
+}
 .home-page .timeline-rail .timeline-camp,
 .home-page .timeline-rail .timeline-mit,
-.home-page .timeline-rail .timeline-yc {
+.home-page .timeline-rail .timeline-present {
   z-index: 3;
   top: 50%;
   width: 12px;
@@ -2661,9 +2666,11 @@ nav, main, footer {
 .home-page .timeline .timeline-misti::before { background: #b2d2b9; }
 .home-page .timeline .timeline-lincoln::before { background: #91bd9d; }
 .home-page .timeline .timeline-muon::before { background: #c8dfce; }
+.home-page .timeline .timeline-yc::before { background: #7aa787; }
+.home-page .timeline .timeline-present { grid-column: 1 / -1; }
 .home-page .timeline .timeline-camp::before,
 .home-page .timeline .timeline-mit::before,
-.home-page .timeline .timeline-yc::before {
+.home-page .timeline .timeline-present::before {
   border: 1.5px solid #185733;
   border-radius: 50%;
   background: #fff;
