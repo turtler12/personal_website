@@ -1327,101 +1327,6 @@ a:focus-visible {
 }
 
 /* ========================================
-   Scroll progress illustrations
-   ======================================== */
-
-.scroll-road {
-  --turtle-width: 8px;
-  position: fixed;
-  right: 1px;
-  top: 50%;
-  width: 12px;
-  height: min(110px, 24vh);
-  transform: translateY(-50%);
-  pointer-events: none;
-  user-select: none;
-}
-.scroll-road picture, .road-map { display: block; width: 100%; height: 100%; }
-.road-map {
-  mask-image: linear-gradient(to bottom, #000 calc(var(--road-edge, 103%) - 1%), transparent calc(var(--road-edge, 103%) + 1%));
-}
-.road-turtle {
-  position: absolute;
-  left: var(--turtle-x, 48%);
-  top: var(--turtle-y, 96.14%);
-  width: var(--turtle-width);
-  height: auto;
-  transform: translate(-50%, -50%) rotate(var(--turtle-angle, 0rad));
-}
-@media (max-width: 600px) {
-  .scroll-road {
-    width: clamp(8px, calc(23px - 2.5vw), 12px);
-    --turtle-width: clamp(6px, calc(16px - 1.6vw), 8px);
-  }
-}
-@media (min-width: 72rem) {
-  .scroll-road {
-    /* The widest timeline caption extends one rem past the 62rem section. */
-    --gutter: calc((100vw - 62rem) / 2 - 1rem);
-    --road-width: min(9.375rem, calc(var(--gutter) - 1.25rem), 23vh);
-    --turtle-width: clamp(10px, calc(var(--road-width) * 0.14), 21px);
-    right: calc((var(--gutter) - var(--road-width)) / 2);
-    width: var(--road-width);
-    height: auto;
-    aspect-ratio: 150 / 440;
-  }
-}
-@media print { .scroll-road { display: none; } }
-
-.scroll-petal {
-  position: fixed;
-  bottom: 1.75rem;
-  right: 1.75rem;
-  width: 36px;
-  height: 36px;
-  z-index: 500;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.4s ease;
-}
-
-.scroll-petal.visible {
-  opacity: 1;
-}
-
-.scroll-petal svg {
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-
-/* Track ring */
-.petal-track {
-  fill: none;
-  stroke: var(--border);
-  stroke-width: 2.5;
-}
-
-/* Progress arc */
-.petal-progress {
-  fill: none;
-  stroke-width: 2.5;
-  stroke-linecap: round;
-  stroke: url(#petal-gradient);
-  transform-origin: center;
-  transform: rotate(-90deg);
-  transition: stroke-dashoffset 0.1s linear;
-}
-
-/* Center symbol */
-.petal-symbol {
-  font-size: 13px;
-  text-anchor: middle;
-  dominant-baseline: central;
-  user-select: none;
-}
-
-/* ========================================
    Constellation / particle background
    ======================================== */
 
@@ -2255,6 +2160,25 @@ nav, main, footer {
   --border: #3b3935;
   --border-dark: #514b41;
 }
+/* The trail follows both margins without intercepting clicks. */
+.home-page {
+  --trail-width: clamp(124px, 13vw, 240px);
+  padding-inline: var(--trail-width);
+}
+#meadow-trail {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  pointer-events: none;
+  z-index: 2;
+}
+@media print {
+  #meadow-trail { display: none; }
+  .home-page { padding-inline: 0; }
+}
+
 .home-page nav,
 .home-page main {
   max-width: 804px;
@@ -2480,7 +2404,6 @@ nav, main, footer {
   color: #185733;
   text-decoration-style: solid;
 }
-.home-page .petal-symbol { fill: #185733; }
 @media (max-width: 600px) {
   .home-page .footer-content {
     padding: 1.75rem 1.25rem;
@@ -2551,7 +2474,7 @@ nav, main, footer {
 
 /* Timeline */
 .home-page .timeline-section {
-  --timeline-width: min(62rem, calc(100vw - 4rem));
+  --timeline-width: min(62rem, calc(100vw - 2 * var(--trail-width) - 3rem));
   width: var(--timeline-width);
   margin-left: calc((100% - var(--timeline-width)) / 2);
   padding: 1.125rem 5px 2.25rem;
@@ -2700,20 +2623,48 @@ nav, main, footer {
   overflow-wrap: anywhere;
 }
 .home-page .timeline-entry a:hover { text-decoration-style: solid; }
-@media (min-width: 960px) {
+@media (min-width: 1151px) {
   .home-page .timeline .timeline-present { margin-right: -1rem; padding-right: 0; }
 }
-@media (max-width: 959px) {
+@media (min-width: 961px) and (max-width: 1350px) {
+  .home-page .timeline-year:first-child { transform: translateX(-28%); }
+}
+@media (max-width: 1150px) {
   .home-page .timeline { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 1rem; }
   .home-page .timeline-connectors { display: none; }
-  .home-page .timeline-ruler { width: 105%; margin: 0 -2.5% 1.4rem; }
+  .home-page .timeline-ruler { width: 100%; margin: 0 0 1.5rem; }
 }
-@media (max-width: 700px) {
+@media (max-width: 960px) {
+  .home-page { --trail-width: clamp(66px, 12vw, 115px); }
+  .home-page .hero-content { flex-direction: column; align-items: flex-start; gap: 1.6rem; }
+  .home-page nav { flex-wrap: wrap; }
   .home-page .timeline-section { width: 100%; margin-left: 0; }
   .home-page .timeline { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .home-page .timeline-year, .home-page .timeline-now { font-size: 0.7rem; }
-}
-@media (max-width: 400px) {
+  .home-page .timeline-year:first-child { transform: translateX(-12%); }
   .home-page .timeline-year:nth-child(even) { display: none; }
   .home-page .timeline-year:nth-child(3) { transform: none; }
+}
+@media (max-width: 720px) {
+  .home-page { --trail-width: clamp(55px, 15vw, 84px); }
+  .home-page main, .home-page nav, .home-page .footer-content { padding-inline: 0.8rem; }
+  .home-page .nav-name { font-size: 1.55rem; }
+  .home-page .nav-links { gap: 0.6rem; }
+  .home-page .timeline { grid-template-columns: 1fr; }
+  .home-page .timeline-year:nth-child(3) { display: none; }
+  .home-page .post-preview { gap: 0.5rem; flex-wrap: wrap; }
+  .home-page .interest-board {
+    grid-template-columns: 1fr;
+    grid-template-areas: "title" "hiking" "travel" "animals";
+    padding-inline: 0;
+    gap: 1.4rem;
+  }
+  .home-page .interest-animals { width: min(13rem, 100%); }
+  .home-page .interest-print { padding: 0.25rem; }
+  .home-page .interest-label { font-size: 0.88rem; }
+}
+@media (max-width: 450px) {
+  .home-page .hero-photo { height: auto; aspect-ratio: 5 / 4; }
+  .home-page .post-preview { display: grid; grid-template-columns: 1fr; }
+  .home-page .timeline-year:nth-child(5) { left: 45%; }
 }
