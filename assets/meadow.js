@@ -7,19 +7,10 @@
   // Source rectangles in meadow.png, in pixels (left, top, width, height).
   const sprites = {
     turtle0: [0, 0, 40, 34],
-    turtle1: [40, 0, 40, 34],
     windmill: [80, 0, 33, 36],
-    fence: [120, 0, 36, 18],
     flowers: [0, 36, 24, 25],
-    appleTree: [40, 36, 29, 32],
-    butterfly: [80, 36, 18, 15],
-    mushroom: [120, 36, 27, 20],
-    tulips: [0, 72, 26, 27],
-    hill: [40, 72, 34, 34],
     cottage: [80, 72, 33, 32],
-    koi: [120, 72, 27, 15],
     lily: [0, 108, 28, 20],
-    reeds: [40, 108, 24, 26],
   };
   const clamp = (t) => Math.max(0, Math.min(1, t));
   const range = () => Math.max(1, document.documentElement.scrollHeight - innerHeight);
@@ -36,15 +27,13 @@
     total,
     height,
     steps;
-  let fraction = 0,
-    direction = 1,
-    request = 0,
-    last = 0;
+  let request = 0;
   function measure() {
     width = canvas.clientWidth;
     viewportHeight = canvas.clientHeight;
     lane = parseFloat(getComputedStyle(document.body).paddingLeft);
     if (!width || !viewportHeight || !lane) return;
+    lane *= width <= 720 ? 0.79 : 0.7;
     rightEdge = width - lane;
     const ratio = Math.min(2, devicePixelRatio || 1);
     canvas.width = Math.round(width * ratio);
@@ -53,9 +42,9 @@
     ctx.imageSmoothingEnabled = false;
     ctx.lineJoin = ctx.lineCap = 'round';
     scale = Math.min(1.13, lane / 190, viewportHeight / 535);
-    waterHeight = Math.min(lane * 0.78, viewportHeight * 0.174);
-    plankWidth = Math.min(lane * 0.38, 70 * scale);
-    turtle = Math.min(78, Math.max(34, 80 * scale), lane * 0.65);
+    waterHeight = Math.min(lane * 0.78, viewportHeight * 0.174) * 0.88;
+    plankWidth = Math.min(lane * 0.38, 70 * scale) * 0.9;
+    turtle = Math.min(48, Math.max(24, 74 * scale), lane * 0.6);
     height = viewportHeight + range();
     total = 0;
     steps = [];
@@ -80,21 +69,14 @@
       return new Path2D(data);
     }
     paths = [
+      leg('M105 0 C108 68 177 72 135 122 S32 160 55 226 Q82 311 200 311', rightEdge),
       leg(
-        'M95 0 C95 50 178 48 152 90 C129 127 24 98 44 162 C62 211 185 172 153 236 C137 270 44 250 49 291 Q54 325 200 325',
-        rightEdge,
-      ),
-      leg(
-        'M0 325 C98 325 175 345 151 383 C128 419 21 397 46 440 C56 457 102 446 102 464 L102 536 C102 564 183 549 157 591 C133 625 28 598 46 642 Q54 670 0 670',
+        'M0 311 C95 311 173 340 139 391 C122 418 102 433 102 470 L102 530 C102 607 177 665 132 729 Q100 779 0 779',
         0,
       ),
-      leg(
-        'M200 670 C117 670 24 679 48 738 C67 784 173 744 154 804 C143 842 57 815 45 855 C33 894 138 856 134 900 C131 934 44 916 44 950 Q44 970 73 970',
-        rightEdge,
-      ),
+      leg('M200 779 C62 779 17 824 70 858 S172 897 108 929 Q34 965 74 970', rightEdge),
     ];
     start = steps.find((p) => p.y >= viewportHeight * 0.205).d;
-    fraction = clamp(scrollY / range());
     draw();
   }
   function stamp(key, x, y, size = 1, mirror = false, width = 0) {
@@ -107,7 +89,7 @@
     ctx.drawImage(sheet, sx, sy, sw, sh, -Math.round(w / 2), -Math.round(h / 2), w, h);
     ctx.restore();
   }
-  function brook(t) {
+  function brook() {
     const y = height / 2,
       x = lane * 0.51;
     ctx.save();
@@ -133,12 +115,10 @@
       ),
     );
     ctx.restore();
-    stamp('koi', lane * (0.135 + 0.077 * t), y - waterHeight * 0.065, 0.79);
     stamp('lily', lane * 0.796, y + waterHeight * 0.082, 0.95);
-    stamp('reeds', lane * 0.26, y - waterHeight * 0.41, 0.9);
     const w = plankWidth,
       top = y - waterHeight / 2;
-    const count = Math.min(11, Math.max(6, Math.round(waterHeight / (12 * scale))));
+    const count = 7;
     const step = waterHeight / count;
     function rect(a, b, c, d, color) {
       ctx.fillStyle = color;
@@ -161,14 +141,12 @@
     }
   }
   function draw() {
-    const still = reduced.matches,
-      t = still ? 1 : fraction;
+    const t = reduced.matches ? 1 : clamp(scrollY / range());
     const distance = start + (total - start) * t;
     let i = steps.findIndex((p) => p.d >= distance - 0.001);
     if (i < 0) i = steps.length - 1;
     const tip = steps[i],
-      strokeScale = Math.max(0.46, scale),
-      dash = 14 * strokeScale;
+      strokeScale = Math.max(0.46, scale);
     ctx.clearRect(0, 0, width, viewportHeight);
     ctx.save();
     ctx.translate(0, -scrollY);
@@ -183,62 +161,50 @@
       ctx.lineWidth = width * strokeScale;
       ctx.stroke(path);
     }
-    // A faint country lane comes into view ahead of the turtle. Its dashes fill in behind.
+    // The dashes follow the turtle along the pale road.
     for (const part of paths) {
-      trace(part, '#f1ebd7', 33);
-      trace(part, '#fcf8ed', 29);
+      trace(part, '#f2ecde', 21);
+      trace(part, '#fcf9f2', 18);
     }
-    trace(traveled, '#e4d9b9', 33);
-    trace(traveled, '#faf3e0', 29);
-    brook(t);
-    ctx.setLineDash([dash, dash]);
-    trace(traveled, '#9d9362', 5.4);
+    ctx.save();
+    ctx.globalAlpha = 0.65;
+    brook();
+    ctx.restore();
+    ctx.setLineDash([11 * strokeScale, 15 * strokeScale]);
+    trace(traveled, '#b8b491', 3.8);
     ctx.setLineDash([]);
     function mark(key, right, x, y, size = 1) {
       stamp(key, (right ? rightEdge : 0) + (x * lane) / 200, (y * height) / 1000, size);
     }
-    mark('windmill', true, 46, 61);
-    mark('fence', true, 150, 149, 0.91);
-    mark('flowers', true, 51, 229, 0.96);
-    mark('appleTree', false, 48, 381);
-    mark('butterfly', false, 152, 450, 0.89);
-    mark('mushroom', false, 45, 565);
-    mark('tulips', false, 130, 651, 0.9);
-    mark('hill', true, 143, 724, 0.94);
-    mark('fence', true, 46, 800, 0.9);
-    mark('flowers', true, 158, 845, 0.86);
-    mark('cottage', true, 163, 966);
-    const back = steps[Math.max(i - 4, 0)],
-      ahead = steps[Math.min(i + 4, steps.length - 1)];
-    const dx = Math.abs(ahead.x - back.x) > width / 2 ? (tip.y < height / 2 ? 1 : -1) : ahead.x - back.x;
-    const facingLeft = (Math.abs(dx) < 0.1 ? tip.y > height / 2 : dx < 0) !== (direction < 0 && !still);
-    const stride = distance / (15 * strokeScale),
-      frame = still ? 0 : Math.floor(stride) % 2;
-    const y = tip.y - turtle * 0.136 + (still ? 0 : Math.sin(Math.PI * stride) * 1.6 * strokeScale);
+    ctx.save();
+    ctx.globalAlpha = 0.76;
+    mark('windmill', true, 48, 78, 0.87);
+    mark('flowers', false, 46, 605, 0.92);
+    mark('cottage', true, 161, 967, 0.96);
+    ctx.restore();
+    // Face the next bend regardless of which way the reader scrolls.
+    const facingLeft =
+      (tip.y > 0.105 * height && tip.y < 0.196 * height) ||
+      (tip.y > 0.366 * height && tip.y < 0.5 * height) ||
+      (tip.y > 0.664 * height && tip.y < 0.834 * height) ||
+      (tip.y > 0.903 * height && tip.y < 0.963 * height);
+    const y = tip.y - turtle * 0.136;
+    ctx.globalAlpha = 0.9;
     const crossing =
-      Math.min(Math.abs(tip.y - height * 0.325), Math.abs(tip.y - height * 0.67)) < height * 0.035;
+      Math.min(Math.abs(tip.y - height * 0.311), Math.abs(tip.y - height * 0.779)) < height * 0.035;
     const center = crossing ? tip.x : Math.min(width - turtle / 2, Math.max(turtle / 2, tip.x));
     for (const x of [center, center - width, center + width]) {
       if (x + turtle * 0.5 > 0 && x - turtle * 0.5 < width)
-        stamp('turtle' + frame, x, y, 1, facingLeft, turtle);
+        stamp('turtle0', x, y, 1, facingLeft, turtle);
     }
     ctx.restore();
   }
   function schedule() {
     if (paths && !request) request = requestAnimationFrame(update);
   }
-  function update(now) {
+  function update() {
     request = 0;
-    const target = clamp(scrollY / range()),
-      diff = target - fraction;
-    if (Math.abs(diff) > 0.0003) direction = Math.sign(diff);
-    fraction =
-      Math.abs(diff) < 0.0003 || reduced.matches
-        ? target
-        : fraction + diff * (1 - Math.exp(-Math.min(50, now - last) / 53));
-    last = now;
     draw();
-    if (target !== fraction) schedule();
   }
   // Load the decoration independently so the rest of the page stays usable.
   sheet.onload = () => {

@@ -2183,6 +2183,7 @@ nav, main, footer {
 .home-page main {
   max-width: 804px;
 }
+.home-page main { padding-bottom: 0; }
 .home-page nav {
   padding-top: 3.5rem;
   align-items: center;
@@ -2364,7 +2365,7 @@ nav, main, footer {
   background: transparent;
 }
 .home-page footer {
-  margin-top: 2rem;
+  margin-top: 0.5rem;
   border: 0;
   background: #fff;
 }
