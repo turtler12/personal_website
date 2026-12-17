@@ -2559,8 +2559,9 @@ nav, main, footer {
 
 /* Timeline */
 .home-page .timeline-section {
-  width: min(1000px, calc(100vw - 4rem));
-  margin-left: calc((100% - min(1000px, calc(100vw - 4rem))) / 2);
+  --timeline-width: min(72rem, calc(100vw - 4rem));
+  width: var(--timeline-width);
+  margin-left: calc((100% - var(--timeline-width)) / 2);
   padding: 1.5rem 0 3.5rem;
 }
 .home-page .timeline-section h2 { justify-content: center; text-align: center; }
@@ -2641,23 +2642,23 @@ nav, main, footer {
 }
 .home-page .timeline {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(8, minmax(0, 1fr));
   align-items: start;
-  gap: 0.9rem;
   list-style: none;
-  margin: 0;
+  margin: 0 5px;
   padding: 0;
 }
 .home-page .timeline li {
   position: relative;
   min-width: 0;
-  padding-left: 1rem;
+  padding: 0 0.75rem;
 }
 .home-page .timeline li::before {
   content: "";
   position: absolute;
   top: 0.4rem;
   left: 0;
+  transform: translateX(-50%);
   width: 8px;
   height: 8px;
   border-radius: 2px;
@@ -2667,7 +2668,6 @@ nav, main, footer {
 .home-page .timeline .timeline-lincoln::before { background: #91bd9d; }
 .home-page .timeline .timeline-muon::before { background: #c8dfce; }
 .home-page .timeline .timeline-yc::before { background: #7aa787; }
-.home-page .timeline .timeline-present { grid-column: 1 / -1; }
 .home-page .timeline .timeline-camp::before,
 .home-page .timeline .timeline-mit::before,
 .home-page .timeline .timeline-present::before {
@@ -2702,11 +2702,14 @@ nav, main, footer {
   overflow-wrap: anywhere;
 }
 .home-page .timeline-entry a:hover { text-decoration-style: solid; }
-@media (max-width: 700px) {
-  .home-page .timeline-section { width: 100%; margin-left: 0; }
-  .home-page .timeline { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1rem; }
+@media (max-width: 959px) {
+  .home-page .timeline { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 1.5rem; }
   .home-page .timeline-connectors { display: none; }
   .home-page .timeline-ruler { margin-bottom: 1.8rem; }
+}
+@media (max-width: 700px) {
+  .home-page .timeline-section { width: 100%; margin-left: 0; }
+  .home-page .timeline { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .home-page .timeline-year, .home-page .timeline-now { font-size: 0.7rem; }
 }
 @media (max-width: 400px) {
