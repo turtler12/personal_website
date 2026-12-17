@@ -13,7 +13,13 @@
     butterfly: [80, 36, 18, 15],
     koi: [120, 72, 27, 15],
     lily: [0, 108, 28, 20],
+    lotus: [64, 108, 28, 24],
     reeds: [40, 108, 24, 26],
+    tower: [160, 0, 33, 36],
+    sails: [196, 0, 33, 31],
+    swimming: [160, 72, 27, 15],
+    door: [0, 144, 33, 32],
+    bloom: [0, 179, 34, 39],
   };
   const clamp = (t) => Math.max(0, Math.min(1, t));
   const range = () => Math.max(1, document.documentElement.scrollHeight - innerHeight);
@@ -30,7 +36,29 @@
     height,
     steps;
   let request = 0;
+  let trailOffset = scrollY;
+  let position;
+  const sampleSpacing = 2; // CSS pixels along the path
+  const fullTripMs = 2400;
+  const easeMs = 95;
+  let butterfly, flight;
+  const targets = new Map();
+  let pointerY;
+  let hovered = null,
+    lastFrame = 0;
+  let spin = 0,
+    speed = 0,
+    door = 0,
+    bloom = 0,
+    lotus = 0,
+    ripple = 1,
+    swim = 0,
+    hideUntil = 0;
+  const lightbox = document.getElementById('lightbox');
+  const flightDuration = 1150;
+
   function measure() {
+    clearHover();
     width = canvas.clientWidth;
     viewportHeight = canvas.clientHeight;
     // The bridge uses the full gutter. The rest of the trail stays near the edges.
@@ -59,7 +87,7 @@
       );
       path.setAttribute('d', data);
       const length = path.getTotalLength();
-      const count = Math.ceil(length / 2);
+      const count = Math.ceil(length / sampleSpacing);
       for (let i = 0; i <= count; i++) {
         const arc = (length * i) / count,
           p = path.getPointAtLength(arc);
@@ -72,29 +100,150 @@
     paths = [
       leg('M105 0 C108 68 177 72 135 122 S32 160 55 226 Q82 311 200 311', rightEdge),
       leg(
-        'M0 311 C67 311 129 340 96 391 C80 416 25 427 46 440 C58 453 102 446 102 459 L102 541 C102 607 124 665 92 729 Q70 779 0 779',
+        'M0 311 C67 311 129 365 96 445 C80 479 25 487 46 500 C58 513 102 506 102 519 L102 601 C102 648 124 696 92 743 Q70 779 0 779',
         0,
         brookWidth,
       ),
       leg('M200 779 C62 779 17 824 70 858 S172 897 108 929 Q34 965 74 970', rightEdge),
     ];
     start = steps.find((p) => p.y >= viewportHeight * 0.205).d;
+    // A resize (including a mobile toolbar change) should preserve an in-progress trip.
+    position = indexAt(clamp(trailOffset / range()));
     draw();
   }
-  function stamp(key, x, y, size = 1, mirror = false, width = 0) {
+  function stamp(key, x, y, size = 1, mirror = false, width = 0, frame = 0) {
     const [sx, sy, sw, sh] = sprites[key];
     const w = Math.round(width || sw * 2 * size),
       h = Math.round((w * sh) / sw);
     ctx.save();
     ctx.translate(Math.round(x), Math.round(y));
     if (mirror) ctx.scale(-1, 1);
-    ctx.drawImage(sheet, sx, sy, sw, sh, -Math.round(w / 2), -Math.round(h / 2), w, h);
+    ctx.drawImage(sheet, sx + frame * sw, sy, sw, sh, -Math.round(w / 2), -Math.round(h / 2), w, h);
     ctx.restore();
   }
+
+  // Keep the canvas click-through and use the same positions for drawing and hit testing.
+  function target(key, x, y, size) {
+    const [, , w, h] = sprites[key];
+    targets.set(key, { x, y, rx: w * size + 4, ry: h * size + 4 });
+  }
+
+  function clearHover() {
+    if (hovered) {
+      hovered = null;
+      schedule();
+    }
+  }
+
+  function hover(event) {
+    if (event.pointerType === 'touch' || event.buttons || reduced.matches || lightbox.open) {
+      clearHover();
+      return;
+    }
+    pointerY = event.clientY;
+    let next = null;
+    for (const [key, spot] of targets) {
+      const dy = event.clientY + trailOffset - spot.y;
+      const growth = key === 'flowers' ? spot.ry * bloom : key === 'lily' ? spot.ry * lotus * 0.4 : 0;
+      if (
+        Math.abs(event.clientX - spot.x) <= spot.rx + growth * 0.3 &&
+        dy >= -spot.ry - growth &&
+        dy <= spot.ry
+      ) {
+        next = key;
+        break;
+      }
+    }
+    if (next === hovered) return;
+    hovered = next;
+    if (next === 'lily') ripple = 0;
+    if (next === 'koi') hideUntil = performance.now() + 950;
+    if (next === 'butterfly' && !flight) {
+      const { y } = butterfly;
+      const trip = { start: performance.now(), screenY: y - trailOffset };
+      flight = trip;
+      // Sleep while offscreen, then fade back in at the bridge.
+      setTimeout(() => {
+        if (flight !== trip) return;
+        trip.returnAt = performance.now();
+        schedule();
+      }, flightDuration + 2500);
+    }
+    schedule();
+  }
+
+  function animateLandmarks(now, dt) {
+    function advance(value, active, duration) {
+      const next = clamp(value + (active ? dt : -dt) / duration);
+      if (next !== value) schedule();
+      return next;
+    }
+    speed = advance(speed, hovered === 'windmill', 260);
+    if (speed) {
+      spin = (spin + (dt * speed * Math.PI) / 1600) % (2 * Math.PI);
+      schedule();
+    }
+    door = advance(door, hovered === 'cottage', 360);
+    bloom = advance(bloom, hovered === 'flowers', 580);
+    lotus = advance(lotus, hovered === 'lily', 560);
+    ripple = advance(ripple, true, 1050);
+    const hiding = hovered === 'koi' || now < hideUntil;
+    swim = advance(swim, hiding, hiding ? 520 : 740);
+    if (swim === 1 && hovered !== 'koi' && hiding) schedule();
+  }
+
+  function drawMill(x, y, size) {
+    if (!spin) {
+      stamp('windmill', x, y, size);
+      return;
+    }
+    stamp('tower', x, y, size);
+    // Rotate just the four blades around their shared wooden hub.
+    const w = Math.round(33 * 2 * size);
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y) - (w * 2.5) / 33);
+    ctx.rotate(spin);
+    ctx.drawImage(sheet, ...sprites.sails, -w / 2, (-w * 15.5) / 33, w, (w * 31) / 33);
+    ctx.restore();
+  }
+
+  function drawButterfly() {
+    const { x, y, size } = butterfly;
+    ctx.save();
+    if (flight && !reduced.matches) {
+      const elapsed = performance.now() - flight.start;
+      const t = elapsed / flightDuration;
+      if (t < 1) {
+        // Lift off in two shallow arcs, independent of any scrolling during flight.
+        const drift = Math.sin(t * Math.PI * 3) * size * 0.48 * (1 - t);
+        const lift = size * (4.2 * t + 0.46 * Math.sin(t * Math.PI * 4));
+        ctx.translate(x - (x + size) * t ** 1.35 + drift, flight.screenY + trailOffset - lift);
+        ctx.rotate(-0.65 * Math.sin(t * Math.PI * 0.7));
+        const flap = Math.sin(t * Math.PI * 6) ** 2;
+        ctx.scale(1 - 0.65 * flap, 1);
+        stamp('butterfly', 0, 0, 1, false, size);
+        ctx.restore();
+        schedule();
+        return;
+      }
+      if (!flight.returnAt) {
+        ctx.restore();
+        return;
+      }
+      ctx.globalAlpha = clamp((performance.now() - flight.returnAt) / 320);
+      if (ctx.globalAlpha === 1) flight = null;
+      else schedule();
+    } else {
+      flight = null;
+    }
+    stamp('butterfly', x, y, 1, false, size);
+    ctx.restore();
+  }
+
   function brook(t, traveled) {
     const scale = Math.min(1.13, brookWidth / 190, viewportHeight / 535);
     const waterHeight = Math.min(brookWidth * 0.78, viewportHeight * 0.174, height * 0.082);
-    const y = height / 2,
+    const y = height * 0.56,
       x = brookWidth * 0.51;
     ctx.save();
     ctx.translate(0, y);
@@ -118,11 +267,58 @@
         'M5 -29 Q17 -28 25 -24 M19 7 Q28 11 40 11 M47 19 l14 2 M135 -23 q15 -6 24 0 M157 24 q8 0 13 -5',
       ),
     );
+    if (ripple < 1) {
+      // Keep the expanding rings on the water and behind the bridge and lily pad.
+      ctx.clip(bank);
+      for (const delay of [0, 0.22]) {
+        const p = (ripple - delay) / 0.78;
+        if (p <= 0 || p >= 1) continue;
+        ctx.globalAlpha = 0.92 * Math.sin(Math.PI * p);
+        ctx.strokeStyle = '#fffef3';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.ellipse(159, 17, 19 + p * 36, 6 + p * 17, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
     ctx.restore();
-    stamp('koi', brookWidth * (0.135 + 0.077 * t), y - waterHeight * 0.065, 0.79 * scale);
-    stamp('lily', brookWidth * 0.796, y + waterHeight * 0.082, 0.95 * scale);
+    // The koi keeps its original hover area while it hides behind the planks.
+    const fishX = brookWidth * (0.135 + 0.077 * t);
+    const fishY = y - waterHeight * 0.065;
+    target('koi', fishX, fishY, 0.79 * scale);
+    if (swim < 1) {
+      const progress = swim * swim * (3 - 2 * swim);
+      const tail = Math.sin(swim * Math.PI * 6);
+      const moving = Math.abs(tail) > 0.45;
+      const returning = swim > 0 && hovered !== 'koi' && performance.now() >= hideUntil;
+      stamp(
+        moving ? 'swimming' : 'koi',
+        fishX + (x - fishX) * progress,
+        fishY + waterHeight * 0.06 * Math.sin(progress * Math.PI),
+        0.79 * scale,
+        returning,
+        0,
+        tail > 0 && moving ? 1 : 0,
+      );
+    }
+    const lotusX = brookWidth * 0.796;
+    const lotusY = y + waterHeight * 0.082;
+    const lotusScale = 0.95 * scale;
+    target('lily', lotusX, lotusY, lotusScale);
+    const frame = Math.round(lotus * 6);
+    if (frame) {
+      // Extra pixels at the top let the petals unfold without shifting the pad.
+      stamp('lotus', lotusX, lotusY - 4 * lotusScale, lotusScale, false, 0, frame - 1);
+    } else {
+      stamp('lily', lotusX, lotusY, lotusScale);
+    }
     stamp('reeds', brookWidth * 0.26, y - waterHeight * 0.41, 0.9 * scale);
-    stamp('butterfly', brookWidth * 0.76, y - waterHeight * 0.66, 0.89 * scale);
+    butterfly = {
+      x: brookWidth * 0.76,
+      y: y - waterHeight * 0.66,
+      size: sprites.butterfly[2] * 2 * 0.89 * scale,
+    };
+    target('butterfly', butterfly.x, butterfly.y, 0.89 * scale);
     const w = Math.min(brookWidth * 0.38, 70 * scale),
       top = y - waterHeight / 2;
     const count = Math.min(11, Math.max(6, Math.round(waterHeight / (12 * scale))));
@@ -158,16 +354,54 @@
     ctx.stroke(traveled);
     ctx.restore();
   }
+  function indexAt(progress) {
+    const distance = start + (total - start) * progress;
+    const index = steps.findIndex((p) => p.d >= distance - 0.001);
+    return index < 0 ? steps.length - 1 : index;
+  }
+
+  function advanceTrail(dt) {
+    const scrollRange = range();
+    const progress = clamp(scrollY / scrollRange);
+    const goal = indexAt(progress);
+    const remaining = goal - position;
+    if (reduced.matches || Math.abs(remaining) < 0.5) {
+      position = goal;
+      trailOffset = scrollY;
+      return;
+    }
+
+    // Samples are evenly spaced along the curves. Cap their rate on fast swipes,
+    // and ease into the latest target so reversing direction never queues a replay.
+    const limit = steps.length * dt / fullTripMs;
+    const ease = Math.abs(remaining) * (1 - Math.exp(-dt / easeMs));
+    position += Math.sign(remaining) * Math.min(limit, ease);
+
+    // Move the margins with the turtle so a page jump cannot leave it offscreen.
+    const i = Math.floor(position);
+    const distance = steps[i].d + (steps[i + 1].d - steps[i].d) * (position - i);
+    trailOffset = scrollRange * clamp((distance - start) / (total - start));
+    schedule();
+  }
+
   function draw() {
-    const t = reduced.matches ? 1 : clamp(scrollY / range());
-    const distance = start + (total - start) * t;
-    let i = steps.findIndex((p) => p.d >= distance - 0.001);
-    if (i < 0) i = steps.length - 1;
+    const now = performance.now();
+    const dt = Math.min(40, now - lastFrame);
+    lastFrame = now;
+    advanceTrail(dt);
+    // A landmark can glide past a stationary pointer after a fast scroll.
+    if (hovered) {
+      const spot = targets.get(hovered);
+      if (Math.abs(pointerY + trailOffset - spot.y) > spot.ry * 2) clearHover();
+    }
+    animateLandmarks(now, dt);
+    const t = reduced.matches ? 1 : clamp(trailOffset / range());
+    const i = reduced.matches ? steps.length - 1 : Math.round(position);
     const tip = steps[i],
       strokeScale = Math.max(0.46, scale);
     ctx.clearRect(0, 0, width, viewportHeight);
     ctx.save();
-    ctx.translate(0, -scrollY);
+    ctx.translate(0, -trailOffset);
     const traveled = new Path2D();
     for (let j = 0; j <= i; j++) {
       const p = steps[j];
@@ -188,20 +422,29 @@
     trace(traveled, '#b8b491', 3.8);
     ctx.setLineDash([]);
     brook(t, traveled);
+    drawButterfly();
     function mark(key, right, x, y, size = 1) {
-      stamp(key, (right ? rightEdge : 0) + (x * lane) / 200, (y * height) / 1000, size * scale);
+      const px = (right ? rightEdge : 0) + (x * lane) / 200;
+      const py = (y * height) / 1000;
+      const factor = size * scale;
+      target(key, px, py, factor);
+      const frame = Math.round((key === 'flowers' ? bloom : door) * 7);
+      if (key === 'windmill') drawMill(px, py, factor);
+      else if (!frame) stamp(key, px, py, factor);
+      else if (key === 'cottage') stamp('door', px, py, factor, false, 0, frame - 1);
+      else stamp('bloom', px, py - 6 * factor, factor, false, 0, frame - 1);
     }
     ctx.save();
     ctx.globalAlpha = 0.76;
     mark('windmill', true, 48, 78, 0.87);
-    mark('flowers', false, 46, 605, 0.92);
+    mark('flowers', false, 46, 665, 0.92);
     mark('cottage', true, 161, 967, 0.96);
     ctx.restore();
     // Face the next bend regardless of which way the reader scrolls.
     const facingLeft =
       (tip.y > 0.105 * height && tip.y < 0.196 * height) ||
-      (tip.y > 0.366 * height && tip.y < 0.434 * height) ||
-      (tip.y > 0.664 * height && tip.y < 0.834 * height) ||
+      (tip.y > 0.401 * height && tip.y < 0.494 * height) ||
+      (tip.y > 0.686 * height && tip.y < 0.834 * height) ||
       (tip.y > 0.903 * height && tip.y < 0.963 * height);
     const y = tip.y - turtle * 0.136;
     ctx.globalAlpha = 0.9;
@@ -223,14 +466,32 @@
   }
   // Load the decoration independently so the rest of the page stays usable.
   sheet.onload = () => {
+    trailOffset = scrollY;
     measure();
     window.addEventListener('resize', measure);
     window.addEventListener('pageshow', schedule);
-    window.addEventListener('scroll', schedule, { passive: true });
-    reduced.addEventListener('change', schedule);
+    window.addEventListener(
+      'scroll',
+      () => {
+        clearHover();
+        schedule();
+      },
+      { passive: true },
+    );
+    window.addEventListener('pointermove', hover, { passive: true });
+    document.addEventListener('pointerleave', clearHover);
+    window.addEventListener('blur', clearHover);
+    lightbox.addEventListener('beforetoggle', clearHover);
+    reduced.addEventListener('change', () => {
+      clearHover();
+      speed = spin = door = bloom = lotus = swim = hideUntil = 0;
+      ripple = 1;
+      flight = null;
+      schedule();
+    });
     new ResizeObserver(() => {
       if (height !== canvas.clientHeight + range()) measure();
     }).observe(document.body);
   };
-  sheet.src = 'assets/meadow.png';
+  sheet.src = 'assets/meadow.png?v=meadow-hover';
 })();
